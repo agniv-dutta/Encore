@@ -2,6 +2,33 @@
 @import "./tokens.css";
 @import "./texture.css";
 
+@utility focus-ring {
+  &:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+@utility focus-ring-paper {
+  &:focus-visible {
+    outline: 3px solid var(--paper);
+    outline-offset: 2px;
+  }
+}
+
+@utility tilt-stamp {
+  transform: rotate(var(--stamp-tilt, -10deg));
+}
+
+@utility poster-tilt {
+  transform: rotate(var(--poster-tilt, 0deg));
+  transition: transform 160ms ease-out;
+  &:hover,
+  &:focus-within {
+    transform: rotate(0deg) translateY(-2px);
+  }
+}
+
 body {
   background-color: var(--paper);
   color: var(--ink);

@@ -23,14 +23,13 @@ export function Stamp({
 }: StampProps) {
   const style = {
     "--stamp-tilt": `${tilt}deg`,
-    transform: `rotate(${tilt}deg)`,
   } as CSSProperties;
 
   return (
     <span
       data-tilt={String(tilt)}
       style={style}
-      className={`inline-block border-4 border-double px-3 py-1 font-mono text-sm font-bold uppercase tracking-[0.18em] select-none ${TONE_CLASSES[tone]} ${slam ? "animate-stamp-slam" : ""} ${className}`.trim()}
+      className={`tilt-stamp inline-block border-4 border-double px-3 py-1 font-mono text-sm font-bold uppercase tracking-[0.18em] select-none ${TONE_CLASSES[tone]} ${slam ? "animate-stamp-slam" : ""} ${className}`.trim()}
     >
       {text}
     </span>
