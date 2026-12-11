@@ -22,3 +22,16 @@ class BookingRead(BaseModel):
     total_price: Decimal
     booked_at: datetime
     status: BookingStatus
+
+
+class EventSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    venue: str
+    starts_at: datetime
+
+
+class BookingMeRead(BookingRead):
+    event: EventSummary
+    can_cancel: bool

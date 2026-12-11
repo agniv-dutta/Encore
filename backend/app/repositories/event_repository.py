@@ -50,6 +50,15 @@ class EventRepository:
         )
         return result.rowcount == 1
 
+    def restore_seats(self, event_id: int, seats: int) -> bool:
+        result = self.db.execute(
+            update(Event)
+            .where(Event.id == event_id)
+            .values(seats_available=Event.seats_available + seats)
+            .execution_options(synchronize_session=False)
+        )
+        return result.rowcount == 1
+
     def list_upcoming(self, now: datetime, offset: int, limit: int) -> list[Event]:
         stmt = (
             select(Event)

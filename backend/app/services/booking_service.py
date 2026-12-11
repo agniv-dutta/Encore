@@ -2,12 +2,12 @@
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import ConflictError, NotFoundError
+from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.core.time import utcnow
-from app.models import Booking, User
+from app.models import Booking, BookingStatus, User
 from app.repositories.booking_repository import BookingRepository
 from app.repositories.event_repository import EventRepository
-from app.schemas.booking import BookingCreate
+from app.schemas.booking import BookingCreate, BookingMeRead, EventSummary
 
 
 class BookingService:
@@ -40,6 +40,47 @@ class BookingService:
             total_price=event.ticket_price * payload.tickets,
         )
         self.bookings.add(booking)
+        self.db.commit()
+        self.db.refresh(booking)
+        return booking
+
+    def list_for_user(self, user: User) -> list[BookingMeRead]:
+        now = utcnow()
+        return [
+            BookingMeRead(
+                id=booking.id,
+                user_id=booking.user_id,
+                event_id=booking.event_id,
+                tickets=booking.tickets,
+                total_price=booking.total_price,
+                booked_at=booking.booked_at,
+                status=booking.status,
+                event=EventSummary(
+                    name=booking.event.name,
+                    venue=booking.event.venue,
+                    starts_at=booking.event.starts_at,
+                ),
+                can_cancel=(
+                    booking.status is BookingStatus.CONFIRMED and booking.event.starts_at > now
+                ),
+            )
+            for booking in self.bookings.list_for_user(user.id)
+        ]
+
+    def cancel(self, booking_id: int, user: User) -> Booking:
+        booking = self.bookings.get_for_cancellation(booking_id)
+        if booking is None:
+            raise NotFoundError("Booking not found")
+        if booking.user_id != user.id:
+            raise ForbiddenError("You can only cancel your own bookings")
+        if booking.event.starts_at <= utcnow():
+            raise ConflictError("Cannot cancel a booking after the event has started")
+        if not self.bookings.mark_cancelled(booking.id, user.id):
+            raise ConflictError("Booking is already cancelled")
+        if not self.events.restore_seats(booking.event_id, booking.tickets):
+            self.db.rollback()
+            raise NotFoundError("Event not found")
+
         self.db.commit()
         self.db.refresh(booking)
         return booking

@@ -3,9 +3,9 @@
 from datetime import datetime
 
 from sqlalchemy import select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
-from app.models import Booking, Event
+from app.models import Booking, BookingStatus, Event
 
 
 class BookingRepository:
@@ -33,3 +33,31 @@ class BookingRepository:
 
     def add(self, booking: Booking) -> None:
         self.db.add(booking)
+
+    def list_for_user(self, user_id: int) -> list[Booking]:
+        statement = (
+            select(Booking)
+            .options(joinedload(Booking.event))
+            .where(Booking.user_id == user_id)
+            .order_by(Booking.booked_at.desc(), Booking.id.desc())
+        )
+        return list(self.db.scalars(statement))
+
+    def get_for_cancellation(self, booking_id: int) -> Booking | None:
+        statement = (
+            select(Booking).options(joinedload(Booking.event)).where(Booking.id == booking_id)
+        )
+        return self.db.scalar(statement)
+
+    def mark_cancelled(self, booking_id: int, user_id: int) -> bool:
+        result = self.db.execute(
+            update(Booking)
+            .where(
+                Booking.id == booking_id,
+                Booking.user_id == user_id,
+                Booking.status == BookingStatus.CONFIRMED,
+            )
+            .values(status=BookingStatus.CANCELLED)
+            .execution_options(synchronize_session=False)
+        )
+        return result.rowcount == 1
