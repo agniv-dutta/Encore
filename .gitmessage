@@ -1,0 +1,7 @@
+# <type>(<scope>): <imperative summary, max 72 chars>
+# types: test (RED) | feat (GREEN) | refactor | fix | docs | chore | ci | build
+#
+# Body: what and why. If AI helped, say how.
+#
+#
+# Co-authored-by: Claude <noreply@anthropic.com>
