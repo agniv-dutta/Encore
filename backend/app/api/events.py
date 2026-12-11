@@ -1,13 +1,45 @@
-"""Admin event management endpoints."""
-from fastapi import APIRouter, Depends, Response, status
+"""Event endpoints: public queries and admin-only management."""
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import require_admin
+from app.api.deps import get_current_user, require_admin
 from app.core.database import get_db
-from app.schemas.event import EventCreate, EventRead, EventUpdate
+from app.schemas.event import (
+    EventCreate,
+    EventList,
+    EventRead,
+    EventSearchParams,
+    EventUpdate,
+)
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events", tags=["events"])
+
+
+@router.get("", response_model=EventList, dependencies=[Depends(get_current_user)])
+def list_events(
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 10,
+    db: Session = Depends(get_db),
+) -> EventList:
+    """List upcoming events only; past events are not bookable."""
+    return EventService(db).list_upcoming(page, page_size)
+
+
+# Registered before any "/{event_id}" route so "search" is never read as an id.
+@router.get(
+    "/search",
+    response_model=list[EventRead],
+    dependencies=[Depends(get_current_user)],
+)
+def search_events(
+    params: Annotated[EventSearchParams, Query()],
+    db: Session = Depends(get_db),
+) -> list[EventRead]:
+    """Search the catalogue with any combination of optional filters."""
+    return EventService(db).search(params)
 
 
 @router.post(

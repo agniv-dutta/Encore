@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.core.time import utcnow
 from app.models import Category
@@ -74,3 +74,45 @@ class EventRead(BaseModel):
     total_seats: int
     seats_available: int
     created_at: datetime
+
+
+class EventList(BaseModel):
+    """One page of results plus the metadata a client needs to paginate."""
+
+    items: list[EventRead]
+    total: int
+    page: int
+    page_size: int
+
+
+class EventSearchParams(BaseModel):
+    """Combinable search filters; every field is optional."""
+
+    q: str | None = None
+    venue: str | None = None
+    category: Category | None = None
+    date_from: datetime | None = None
+    date_to: datetime | None = None
+    min_price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    max_price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+
+    @field_validator("date_from", "date_to")
+    @classmethod
+    def _normalise_datetime(cls, value: datetime | None) -> datetime | None:
+        return _as_utc(value) if value is not None else None
+
+    @model_validator(mode="after")
+    def _check_ranges(self) -> "EventSearchParams":
+        if (
+            self.min_price is not None
+            and self.max_price is not None
+            and self.min_price > self.max_price
+        ):
+            raise ValueError("min_price cannot be greater than max_price")
+        if (
+            self.date_from is not None
+            and self.date_to is not None
+            and self.date_from > self.date_to
+        ):
+            raise ValueError("date_from cannot be after date_to")
+        return self

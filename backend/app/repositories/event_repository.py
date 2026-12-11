@@ -1,8 +1,11 @@
 """Data access for events."""
+from datetime import datetime
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Booking, BookingStatus, Event
+from app.schemas.event import EventSearchParams
 
 
 class EventRepository:
@@ -35,3 +38,46 @@ class EventRepository:
             )
         )
         return bool(count)
+
+    def list_upcoming(self, now: datetime, offset: int, limit: int) -> list[Event]:
+        stmt = (
+            select(Event)
+            .where(Event.starts_at > now)
+            .order_by(Event.starts_at.asc(), Event.id.asc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(self.db.scalars(stmt))
+
+    def count_upcoming(self, now: datetime) -> int:
+        return self.db.scalar(
+            select(func.count()).select_from(Event).where(Event.starts_at > now)
+        ) or 0
+
+    def search(self, params: EventSearchParams) -> list[Event]:
+        stmt = (
+            select(Event)
+            .where(*self._search_filters(params))
+            .order_by(Event.starts_at.asc(), Event.id.asc())
+        )
+        return list(self.db.scalars(stmt))
+
+    @staticmethod
+    def _search_filters(params: EventSearchParams) -> list:
+        # Build the WHERE clause incrementally so filters compose freely.
+        filters = []
+        if params.q:
+            filters.append(func.lower(Event.name).contains(params.q.strip().lower()))
+        if params.venue:
+            filters.append(func.lower(Event.venue) == params.venue.strip().lower())
+        if params.category is not None:
+            filters.append(Event.category == params.category)
+        if params.date_from is not None:
+            filters.append(Event.starts_at >= params.date_from)
+        if params.date_to is not None:
+            filters.append(Event.starts_at <= params.date_to)
+        if params.min_price is not None:
+            filters.append(Event.ticket_price >= params.min_price)
+        if params.max_price is not None:
+            filters.append(Event.ticket_price <= params.max_price)
+        return filters

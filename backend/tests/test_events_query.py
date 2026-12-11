@@ -1,10 +1,31 @@
-"""RED tests for upcoming-events listing, pagination and search filters."""
+"""Tests for upcoming-events listing, pagination and search filters."""
 from datetime import datetime, timedelta, timezone
 
+import pytest
+from app.core.config import get_settings
 from freezegun import freeze_time
-from tests.helpers import create_event
+from tests.helpers import (
+    auth_headers,
+    create_event,
+    login_user,
+    register_user,
+)
 
 FROZEN_NOW = "2026-05-01 12:00:00"
+FROZEN_LATER = "2026-05-03 12:00:00"
+
+
+@pytest.fixture()
+def admin_email(client):
+    """Register the configured admin, but log in only inside a frozen clock."""
+    email = get_settings().admin_email
+    register_user(client, email, full_name="Admin")
+    return email
+
+
+def _admin_headers(client, email) -> dict[str, str]:
+    # Tokens carry iat/exp, so they must be minted while the fake clock is active.
+    return auth_headers(login_user(client, email))
 
 
 def _at(base: str, days: int) -> str:
@@ -33,11 +54,13 @@ def _seed_three_events(client, admin_headers):
 
 
 @freeze_time(FROZEN_NOW)
-def test_list_returns_only_upcoming_events_ordered_ascending(client, admin_headers):
-    _seed_three_events(client, admin_headers)
+def test_list_returns_only_upcoming_events_ordered_ascending(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+    _seed_three_events(client, headers)
 
-    with freeze_time("2026-05-03 12:00:00"):
-        response = client.get("/api/events", headers=admin_headers)
+    with freeze_time(FROZEN_LATER):
+        later_headers = _admin_headers(client, admin_email)
+        response = client.get("/api/events", headers=later_headers)
 
     assert response.status_code == 200
     body = response.json()
@@ -46,10 +69,11 @@ def test_list_returns_only_upcoming_events_ordered_ascending(client, admin_heade
 
 
 @freeze_time(FROZEN_NOW)
-def test_list_is_ordered_by_start_time(client, admin_headers):
-    _seed_three_events(client, admin_headers)
+def test_list_is_ordered_by_start_time(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+    _seed_three_events(client, headers)
 
-    response = client.get("/api/events", headers=admin_headers)
+    response = client.get("/api/events", headers=headers)
 
     assert response.status_code == 200
     assert [event["code"] for event in response.json()["items"]] == [
@@ -60,20 +84,21 @@ def test_list_is_ordered_by_start_time(client, admin_headers):
 
 
 @freeze_time(FROZEN_NOW)
-def test_list_pagination_and_total_count(client, admin_headers):
+def test_list_pagination_and_total_count(client, admin_email):
+    headers = _admin_headers(client, admin_email)
     for index in range(12):
         create_event(
             client,
-            admin_headers,
+            headers,
             code=f"EVT-PAGE-{index}",
             starts_at=_at(FROZEN_NOW, index + 1),
         )
 
     first = client.get(
-        "/api/events", params={"page": 1, "page_size": 10}, headers=admin_headers
+        "/api/events", params={"page": 1, "page_size": 10}, headers=headers
     )
     second = client.get(
-        "/api/events", params={"page": 2, "page_size": 10}, headers=admin_headers
+        "/api/events", params={"page": 2, "page_size": 10}, headers=headers
     )
 
     assert first.status_code == 200
@@ -85,12 +110,12 @@ def test_list_pagination_and_total_count(client, admin_headers):
 
 
 @freeze_time(FROZEN_NOW)
-def test_list_invalid_pagination_is_422(client, admin_headers):
-    assert client.get("/api/events", params={"page": 0}, headers=admin_headers).status_code == 422
+def test_list_invalid_pagination_is_422(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+
+    assert client.get("/api/events", params={"page": 0}, headers=headers).status_code == 422
     assert (
-        client.get(
-            "/api/events", params={"page_size": 101}, headers=admin_headers
-        ).status_code
+        client.get("/api/events", params={"page_size": 101}, headers=headers).status_code
         == 422
     )
 
@@ -140,27 +165,29 @@ def _seed_search_catalogue(client, admin_headers):
 
 
 @freeze_time(FROZEN_NOW)
-def test_search_by_name_is_case_insensitive(client, admin_headers):
-    _seed_search_catalogue(client, admin_headers)
+def test_search_by_name_is_case_insensitive(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+    _seed_search_catalogue(client, headers)
 
-    response = client.get("/api/events/search", params={"q": "jazz"}, headers=admin_headers)
+    response = client.get("/api/events/search", params={"q": "jazz"}, headers=headers)
 
     assert response.status_code == 200
     assert [event["code"] for event in response.json()] == ["EVT-JAZZ"]
 
 
 @freeze_time(FROZEN_NOW)
-def test_search_each_filter_works_alone(client, admin_headers):
-    _seed_search_catalogue(client, admin_headers)
+def test_search_each_filter_works_alone(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+    _seed_search_catalogue(client, headers)
 
     by_venue = client.get(
-        "/api/events/search", params={"venue": "blue note"}, headers=admin_headers
+        "/api/events/search", params={"venue": "blue note"}, headers=headers
     )
     by_category = client.get(
-        "/api/events/search", params={"category": "conference"}, headers=admin_headers
+        "/api/events/search", params={"category": "conference"}, headers=headers
     )
     by_price = client.get(
-        "/api/events/search", params={"min_price": "75.00"}, headers=admin_headers
+        "/api/events/search", params={"min_price": "75.00"}, headers=headers
     )
 
     assert [e["code"] for e in by_venue.json()] == ["EVT-JAZZ", "EVT-ROCK"]
@@ -169,8 +196,9 @@ def test_search_each_filter_works_alone(client, admin_headers):
 
 
 @freeze_time(FROZEN_NOW)
-def test_search_combines_filters_and_date_range(client, admin_headers):
-    _seed_search_catalogue(client, admin_headers)
+def test_search_combines_filters_and_date_range(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+    _seed_search_catalogue(client, headers)
 
     response = client.get(
         "/api/events/search",
@@ -181,7 +209,7 @@ def test_search_combines_filters_and_date_range(client, admin_headers):
             "date_from": _at(FROZEN_NOW, 1),
             "date_to": _at(FROZEN_NOW, 3),
         },
-        headers=admin_headers,
+        headers=headers,
     )
 
     assert response.status_code == 200
@@ -189,11 +217,12 @@ def test_search_combines_filters_and_date_range(client, admin_headers):
 
 
 @freeze_time(FROZEN_NOW)
-def test_search_with_no_matches_returns_empty_list(client, admin_headers):
-    _seed_search_catalogue(client, admin_headers)
+def test_search_with_no_matches_returns_empty_list(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+    _seed_search_catalogue(client, headers)
 
     response = client.get(
-        "/api/events/search", params={"q": "nothing-matches"}, headers=admin_headers
+        "/api/events/search", params={"q": "nothing-matches"}, headers=headers
     )
 
     assert response.status_code == 200
@@ -201,11 +230,13 @@ def test_search_with_no_matches_returns_empty_list(client, admin_headers):
 
 
 @freeze_time(FROZEN_NOW)
-def test_search_invalid_ranges_are_422(client, admin_headers):
+def test_search_invalid_ranges_are_422(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+
     bad_price = client.get(
         "/api/events/search",
         params={"min_price": "100.00", "max_price": "10.00"},
-        headers=admin_headers,
+        headers=headers,
     )
     bad_dates = client.get(
         "/api/events/search",
@@ -213,7 +244,7 @@ def test_search_invalid_ranges_are_422(client, admin_headers):
             "date_from": _at(FROZEN_NOW, 5),
             "date_to": _at(FROZEN_NOW, 1),
         },
-        headers=admin_headers,
+        headers=headers,
     )
 
     assert bad_price.status_code == 422
@@ -222,8 +253,10 @@ def test_search_invalid_ranges_are_422(client, admin_headers):
 
 
 @freeze_time(FROZEN_NOW)
-def test_search_route_is_not_captured_by_dynamic_id_route(client, admin_headers):
-    response = client.get("/api/events/search", headers=admin_headers)
+def test_search_route_is_not_captured_by_dynamic_id_route(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+
+    response = client.get("/api/events/search", headers=headers)
 
     assert response.status_code == 200
     assert isinstance(response.json(), list)

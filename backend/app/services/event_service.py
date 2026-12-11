@@ -2,9 +2,10 @@
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, NotFoundError
+from app.core.time import utcnow
 from app.models import Event
 from app.repositories.event_repository import EventRepository
-from app.schemas.event import EventCreate, EventUpdate
+from app.schemas.event import EventCreate, EventList, EventSearchParams, EventUpdate
 
 
 class EventService:
@@ -69,3 +70,17 @@ class EventService:
 
         self.events.delete(event)
         self.db.commit()
+
+    def list_upcoming(self, page: int, page_size: int) -> EventList:
+        """Return one page of future events, soonest first."""
+        now = utcnow()
+        items = self.events.list_upcoming(now, offset=(page - 1) * page_size, limit=page_size)
+        return EventList(
+            items=items,
+            total=self.events.count_upcoming(now),
+            page=page,
+            page_size=page_size,
+        )
+
+    def search(self, params: EventSearchParams) -> list[Event]:
+        return self.events.search(params)
