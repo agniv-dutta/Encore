@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "dev-only-secret-change-me"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
-    admin_email: str = "admin@encore.test"
+    admin_email: str = "admin@encore.dev"
 
 
 @lru_cache
