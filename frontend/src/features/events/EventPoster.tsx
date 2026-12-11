@@ -1,16 +1,13 @@
 import { format, isSameDay } from "date-fns";
 import type { CSSProperties } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/Button";
 import { CategoryTag } from "@/components/CategoryTag";
 import { Countdown } from "@/components/Countdown";
 import { SeatStrip } from "@/components/SeatStrip";
 import type { EventRead } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
-
-function deterministicTilt(id: number): number {
-  const hash = Math.sin(id * 12.9898) * 43758.5453;
-  const frac = hash - Math.floor(hash);
-  return Number(((frac * 3) - 1.5).toFixed(2));
-}
+import { deterministicTilt } from "@/lib/tilt";
 
 const BAND_ACCENT: Record<EventRead["category"], string> = {
   concert: "bg-vermilion text-ink",
@@ -23,9 +20,15 @@ export interface EventPosterProps {
   event: EventRead;
   featured?: boolean;
   now?: Date;
+  onBook?: (event: EventRead) => void;
 }
 
-export function EventPoster({ event, featured = false, now = new Date() }: EventPosterProps) {
+export function EventPoster({
+  event,
+  featured = false,
+  now = new Date(),
+  onBook,
+}: EventPosterProps) {
   const startsAt = new Date(event.starts_at);
   const tilt = deterministicTilt(event.id);
   const isToday = isSameDay(startsAt, now);
@@ -65,7 +68,12 @@ export function EventPoster({ event, featured = false, now = new Date() }: Event
         </div>
 
         <h3 className="overprint-title mt-3 font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-tight">
-          {event.name}
+          <Link
+            to={`/wall?q=${encodeURIComponent(event.code)}`}
+            className="focus-ring inline-block hover:underline"
+          >
+            {event.name}
+          </Link>
         </h3>
         <p className="mt-1 font-serif text-lg italic">{event.venue}</p>
       </div>
@@ -76,6 +84,13 @@ export function EventPoster({ event, featured = false, now = new Date() }: Event
           <Countdown to={event.starts_at} now={now} prefix="Doors" />
         </div>
         <SeatStrip total={event.total_seats} available={event.seats_available} />
+        {onBook ? (
+          <div className="pt-1">
+            <Button variant="vermilion" onClick={() => onBook(event)} className="w-full">
+              Book
+            </Button>
+          </div>
+        ) : null}
       </div>
     </article>
   );
