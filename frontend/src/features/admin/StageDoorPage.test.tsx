@@ -140,7 +140,7 @@ describe("StageDoorPage", () => {
     await waitFor(() => {
       expect(screen.getByText("NEW-02")).toBeInTheDocument();
     });
-    expect(String(createdPayload?.starts_at)).toMatch(/Z$/);
+    expect(String((createdPayload as Record<string, unknown> | null)?.starts_at)).toMatch(/Z$/);
   });
 
   it("edits only changed fields and surfaces seat reduction error", async () => {
@@ -236,6 +236,6 @@ describe("StageDoorPage", () => {
     await waitFor(() => {
       expect(within(dialog).getByRole("alert")).toHaveTextContent(/confirmed bookings/i);
     });
-    expect(screen.getByText("JAZZ-01")).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByText("JAZZ-01")).toBeInTheDocument();
   });
 });

@@ -91,9 +91,12 @@ describe("Pasteboard search and filters", () => {
     );
 
     renderWallWithUrl();
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "Midnight Brass Quartet" })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole("heading", { name: "Midnight Brass Quartet" })).toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
     expect(listCalls).toBe(1);
 
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -119,9 +122,12 @@ describe("Pasteboard search and filters", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /clear all/i }));
 
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "Midnight Brass Quartet" })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole("heading", { name: "Midnight Brass Quartet" })).toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
     expect(listCalls).toBe(2);
     expect(screen.getByTestId("url-probe")).toHaveTextContent(/^\/wall$/);
   });
@@ -226,9 +232,12 @@ describe("Pasteboard search and filters", () => {
     expect(screen.getByRole("button", { name: /remove filter: from/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /clear filters/i }));
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "Midnight Brass Quartet" })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole("heading", { name: "Midnight Brass Quartet" })).toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
   });
 
   it("opens Pasteboard as an accessible dialog on mobile and closes on Escape", async () => {

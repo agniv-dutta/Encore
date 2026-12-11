@@ -5,6 +5,7 @@ import { AppShell } from "./components/AppShell";
 import { KitPage } from "./components/KitPage";
 import { NotFoundPage } from "./components/NotFoundPage";
 import { AdminRoute } from "./features/auth/AdminRoute";
+import { StageDoorPage } from "./features/admin/StageDoorPage";
 import { AuthProvider, useAuth } from "./features/auth/AuthContext";
 import { LoginPage } from "./features/auth/LoginPage";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
@@ -80,9 +81,7 @@ export function AppRoutes() {
               path="/stage-door"
               element={
                 <AdminRoute>
-                  <section>
-                    <h2>Stage Door</h2>
-                  </section>
+                  <StageDoorPage />
                 </AdminRoute>
               }
             />
