@@ -4,10 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.errors import AuthenticationError, ConflictError
-from app.core.security import hash_password, verify_password
+from app.core.security import create_access_token, hash_password, verify_password
 from app.models import Role, User
 from app.repositories.user_repository import UserRepository
-from app.schemas.auth import RegisterRequest
+from app.schemas.auth import RegisterRequest, Token
 
 
 class AuthService:
@@ -43,6 +43,11 @@ class AuthService:
         if user is None or not verify_password(password, user.password_hash):
             raise AuthenticationError("Invalid email or password")
         return user
+
+    def login(self, email: str, password: str) -> Token:
+        """Verify credentials and issue the API token as one business action."""
+        user = self.authenticate(email, password)
+        return Token(access_token=create_access_token(user.id, user.role.value))
 
     def _role_for(self, email: str) -> Role:
         admin_email = self.settings.admin_email.strip().lower()

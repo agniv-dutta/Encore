@@ -3,7 +3,6 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import create_access_token
 from app.schemas.auth import LoginRequest, RegisterRequest, Token, UserRead
 from app.services.auth_service import AuthService
 
@@ -17,5 +16,4 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> UserRea
 
 @router.post("/login", response_model=Token)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> Token:
-    user = AuthService(db).authenticate(payload.email, payload.password)
-    return Token(access_token=create_access_token(user.id, user.role.value))
+    return AuthService(db).login(payload.email, payload.password)
