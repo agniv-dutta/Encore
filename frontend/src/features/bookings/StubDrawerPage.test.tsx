@@ -95,7 +95,7 @@ describe("StubDrawerPage", () => {
     const headings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(headings).toEqual(["Newer Show", "Older Show"]);
     expect(screen.getByText(/#ENC-0020/i)).toBeInTheDocument();
-    expect(screen.getByText("₹2,998.00")).toBeInTheDocument();
+    expect(screen.getAllByText("₹2,998.00")).toHaveLength(2);
     expect(screen.getAllByRole("button", { name: /tear up/i })).toHaveLength(2);
 
     const pastTab = screen.getByRole("tab", { name: /past & void/i });

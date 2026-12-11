@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from "./features/auth/AuthContext";
 import { LoginPage } from "./features/auth/LoginPage";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
 import { RegisterPage } from "./features/auth/RegisterPage";
+import { StubDrawerPage } from "./features/bookings/StubDrawerPage";
 import { LockedLandingPage } from "./features/events/LockedLandingPage";
 import { WallPage } from "./features/events/WallPage";
 import { registerUnauthorizedHandler } from "./lib/api";
@@ -71,9 +72,7 @@ export function AppRoutes() {
               path="/stubs"
               element={
                 <ProtectedRoute>
-                  <section>
-                    <h2>Stub Drawer</h2>
-                  </section>
+                  <StubDrawerPage />
                 </ProtectedRoute>
               }
             />

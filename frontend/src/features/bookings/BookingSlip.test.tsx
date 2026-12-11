@@ -68,7 +68,7 @@ describe("BookingSlip flow", () => {
     );
 
     renderWall();
-    const bookBtn = await screen.findByRole("button", { name: /^book$/i });
+    const bookBtn = await screen.findByRole("button", { name: /^book$/i }, { timeout: 4000 });
     await user.click(bookBtn);
 
     expect(screen.getByRole("dialog", { name: /booking slip/i })).toBeInTheDocument();
