@@ -1,5 +1,6 @@
-"""RED tests for booking creation and seat-inventory rules."""
-from datetime import datetime, timezone
+"""Tests for booking creation and seat-inventory rules."""
+
+from datetime import UTC
 from decimal import Decimal
 
 import pytest
@@ -23,9 +24,7 @@ def _booking_count(db_session) -> int:
 def test_booking_persists_price_snapshot_and_decrements_seats(
     client, admin_headers, user_headers, db_session
 ):
-    event = create_event(
-        client, admin_headers, total_seats=5, ticket_price="12.50"
-    )
+    event = create_event(client, admin_headers, total_seats=5, ticket_price="12.50")
 
     response = client.post(
         f"/api/events/{event['id']}/book",
@@ -47,7 +46,7 @@ def test_booking_persists_price_snapshot_and_decrements_seats(
     assert booking.status.value == "confirmed"
     assert body["status"] == "confirmed"
     assert body["total_price"] == "25.00"
-    assert booking.booked_at.tzinfo == timezone.utc
+    assert booking.booked_at.tzinfo == UTC
     assert db_session.get(Event, event["id"]).seats_available == 3
 
     update = client.put(

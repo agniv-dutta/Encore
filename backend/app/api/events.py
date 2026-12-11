@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_admin
 from app.core.database import get_db
+from app.models import User
+from app.schemas.booking import BookingCreate, BookingRead
 from app.schemas.event import (
     EventCreate,
     EventList,
@@ -13,6 +15,7 @@ from app.schemas.event import (
     EventSearchParams,
     EventUpdate,
 )
+from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -40,6 +43,21 @@ def search_events(
 ) -> list[EventRead]:
     """Search the catalogue with any combination of optional filters."""
     return EventService(db).search(params)
+
+
+@router.post(
+    "/{event_id}/book",
+    response_model=BookingRead,
+    status_code=status.HTTP_201_CREATED,
+)
+def book_event(
+    event_id: int,
+    payload: BookingCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> BookingRead:
+    """Reserve tickets for the authenticated user."""
+    return BookingService(db).book(event_id, user, payload)
 
 
 @router.post(
