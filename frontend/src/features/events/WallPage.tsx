@@ -1,0 +1,98 @@
+import { Button } from "@/components/Button";
+import { EventPoster } from "./EventPoster";
+import { useEvents } from "./useEvents";
+
+export function WallPage() {
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useEvents();
+
+  const items = data?.pages.flatMap((page) => page.items) ?? [];
+  const total = data?.pages[0]?.total ?? 0;
+  const now = new Date();
+
+  const countLabel = total === 1 ? "1 bill on the wall" : `${total} bills on the wall`;
+
+  return (
+    <section aria-label="The Wall" aria-busy={isLoading ? "true" : "false"} className="space-y-6">
+      <header className="flex flex-wrap items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
+        <div>
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion">
+            Street Posting
+          </p>
+          <h2 className="font-display text-5xl uppercase tracking-tight">The Wall</h2>
+        </div>
+        {!isLoading && !isError ? (
+          <p aria-live="polite" className="font-mono text-xs uppercase tracking-wider">
+            {countLabel}
+          </p>
+        ) : null}
+      </header>
+
+      {isLoading ? (
+        <div className="grid grid-flow-dense grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div
+              key={index}
+              aria-hidden="true"
+              className={`deckle-edge h-72 border-2 border-ink/40 bg-paper-deep p-5 ${
+                index === 0 ? "lg:col-span-2" : ""
+              }`}
+            >
+              <div className="h-6 w-24 bg-ink/15" />
+              <div className="mt-4 h-12 w-16 bg-ink/15" />
+              <div className="mt-4 h-8 w-3/4 bg-ink/15" />
+              <div className="mt-2 h-4 w-1/2 bg-ink/10" />
+            </div>
+          ))}
+        </div>
+      ) : isError ? (
+        <div
+          role="alert"
+          className="border-2 border-ink bg-paper-deep p-6 shadow-[4px_4px_0_var(--ink)]"
+        >
+          <p className="font-display text-3xl uppercase">Couldn&apos;t read the wall</p>
+          <p className="mt-1 font-mono text-xs">
+            Box office line dropped before the bills came through.
+          </p>
+          <div className="mt-4">
+            <Button variant="ink" onClick={() => void refetch()}>
+              Retry
+            </Button>
+          </div>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="border-2 border-dashed border-ink bg-paper-deep p-8 text-center">
+          <p className="font-display text-3xl uppercase">Nothing pasted up yet. Check back.</p>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-flow-dense grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-4">
+            {items.map((event, idx) => (
+              <EventPoster key={event.id} event={event} featured={idx === 0} now={now} />
+            ))}
+          </div>
+
+          {hasNextPage ? (
+            <div className="flex justify-center pt-4">
+              <Button
+                variant="ghost"
+                loading={isFetchingNextPage}
+                loadingLabel="Pasting…"
+                onClick={() => void fetchNextPage()}
+              >
+                Paste up more
+              </Button>
+            </div>
+          ) : null}
+        </>
+      )}
+    </section>
+  );
+}

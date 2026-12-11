@@ -10,6 +10,7 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { LockedLandingPage } from "./features/events/LockedLandingPage";
+import { WallPage } from "./features/events/WallPage";
 import { registerUnauthorizedHandler } from "./lib/api";
 
 function HomeGate() {
@@ -62,9 +63,7 @@ export function AppRoutes() {
               path="/wall"
               element={
                 <ProtectedRoute>
-                  <section>
-                    <h2>The Wall</h2>
-                  </section>
+                  <WallPage />
                 </ProtectedRoute>
               }
             />

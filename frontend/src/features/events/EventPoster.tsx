@@ -1,0 +1,82 @@
+import { format, isSameDay } from "date-fns";
+import type { CSSProperties } from "react";
+import { CategoryTag } from "@/components/CategoryTag";
+import { Countdown } from "@/components/Countdown";
+import { SeatStrip } from "@/components/SeatStrip";
+import type { EventRead } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
+
+function deterministicTilt(id: number): number {
+  const hash = Math.sin(id * 12.9898) * 43758.5453;
+  const frac = hash - Math.floor(hash);
+  return Number(((frac * 3) - 1.5).toFixed(2));
+}
+
+const BAND_ACCENT: Record<EventRead["category"], string> = {
+  concert: "bg-vermilion text-ink",
+  conference: "bg-pine text-paper",
+  sports: "bg-mustard text-ink",
+  theatre: "bg-pink text-ink",
+};
+
+export interface EventPosterProps {
+  event: EventRead;
+  featured?: boolean;
+  now?: Date;
+}
+
+export function EventPoster({ event, featured = false, now = new Date() }: EventPosterProps) {
+  const startsAt = new Date(event.starts_at);
+  const tilt = deterministicTilt(event.id);
+  const isToday = isSameDay(startsAt, now);
+
+  const style = {
+    "--poster-tilt": `${tilt}deg`,
+  } as CSSProperties;
+
+  return (
+    <article
+      data-tilt={String(tilt)}
+      style={style}
+      className={`poster-tilt deckle-edge relative flex flex-col justify-between border-2 border-ink bg-paper-deep p-5 shadow-[4px_4px_0_var(--ink)] lg:-m-1 ${
+        featured ? "lg:col-span-2" : ""
+      }`.trim()}
+    >
+      <div>
+        <div
+          className={`halftone-band -mx-5 -mt-5 mb-4 flex items-center justify-between border-b-2 border-ink px-5 py-2 ${BAND_ACCENT[event.category]}`}
+        >
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest">
+            {featured ? (isToday ? "Tonight's bill" : "Next up") : event.code}
+          </span>
+          <span className="font-mono text-xs font-semibold uppercase">{format(startsAt, "HH:mm")}</span>
+        </div>
+
+        <div className="flex items-start justify-between gap-4 border-b-2 border-dashed border-ink pb-3">
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-6xl font-extrabold leading-none">
+              {format(startsAt, "dd")}
+            </span>
+            <span className="font-mono text-sm font-semibold uppercase tracking-wider">
+              {format(startsAt, "MMM")}
+            </span>
+          </div>
+          <CategoryTag category={event.category} />
+        </div>
+
+        <h3 className="overprint-title mt-3 font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-tight">
+          {event.name}
+        </h3>
+        <p className="mt-1 font-serif text-lg italic">{event.venue}</p>
+      </div>
+
+      <div className="mt-5 space-y-3 border-t-2 border-ink pt-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="font-mono text-lg font-semibold">{formatPrice(event.ticket_price)}</span>
+          <Countdown to={event.starts_at} now={now} prefix="Doors" />
+        </div>
+        <SeatStrip total={event.total_seats} available={event.seats_available} />
+      </div>
+    </article>
+  );
+}
