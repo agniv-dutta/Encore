@@ -1,6 +1,6 @@
 """RED tests for admin event management (create / update / delete)."""
 
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest

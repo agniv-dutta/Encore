@@ -1,6 +1,6 @@
 """Tests for upcoming-events listing, pagination and search filters."""
 
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from freezegun import freeze_time
