@@ -17,6 +17,7 @@ class BookingService:
         self.events = EventRepository(db)
 
     def book(self, event_id: int, user: User, payload: BookingCreate) -> Booking:
+        """Atomically reserve seats and persist the booking price snapshot."""
         event = self.events.get(event_id)
         if event is None:
             raise NotFoundError("Event not found")
@@ -45,6 +46,7 @@ class BookingService:
         return booking
 
     def list_for_user(self, user: User) -> list[BookingMeRead]:
+        """Return the user's bookings with event details and cancellation eligibility."""
         now = utcnow()
         return [
             BookingMeRead(
@@ -68,6 +70,7 @@ class BookingService:
         ]
 
     def cancel(self, booking_id: int, user: User) -> Booking:
+        """Cancel an owned upcoming booking and restore its seats atomically."""
         booking = self.bookings.get_for_cancellation(booking_id)
         if booking is None:
             raise NotFoundError("Booking not found")

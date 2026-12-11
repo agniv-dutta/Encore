@@ -1,7 +1,12 @@
 """Shared fixtures: an isolated file-backed SQLite DB per test + a TestClient."""
+import os
+from secrets import token_urlsafe
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
+
+os.environ.setdefault("JWT_SECRET", token_urlsafe(32))
 
 from app.core.config import get_settings
 from app.core.database import Base, get_db, make_engine

@@ -4,13 +4,25 @@ from datetime import timedelta
 import jwt
 import pytest
 from freezegun import freeze_time
+from pydantic import ValidationError
 
+from app.core.config import Settings
 from app.core.security import (
     create_access_token,
     decode_token,
     hash_password,
     verify_password,
 )
+
+
+def test_jwt_secret_must_be_configured_and_at_least_32_characters(monkeypatch):
+    monkeypatch.delenv("JWT_SECRET")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, jwt_secret="short")
+
+    assert len(Settings(_env_file=None, jwt_secret="s" * 32).jwt_secret) == 32
 
 
 def test_hash_password_is_salted_and_verifiable():

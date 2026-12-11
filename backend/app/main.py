@@ -1,6 +1,7 @@
 """FastAPI application factory."""
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 import app.models  # noqa: F401  (register models on Base.metadata)
@@ -21,6 +22,17 @@ def create_app() -> FastAPI:
     @app.exception_handler(ServiceError)
     async def _service_error_handler(_request: Request, exc: ServiceError) -> JSONResponse:
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+    @app.exception_handler(RequestValidationError)
+    async def _request_validation_error_handler(
+        _request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        details = [
+            f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}"
+            for error in exc.errors()
+        ]
+        detail = "; ".join(details) or "Request validation failed"
+        return JSONResponse(status_code=422, content={"detail": detail})
 
     return app
 

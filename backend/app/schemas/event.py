@@ -14,6 +14,13 @@ def _as_utc(value: datetime) -> datetime:
     )
 
 
+def _future_utc(value: datetime) -> datetime:
+    value = _as_utc(value)
+    if value <= utcnow():
+        raise ValueError("starts_at must be in the future")
+    return value
+
+
 class EventBase(BaseModel):
     code: str = Field(min_length=1, max_length=64)
     name: str = Field(min_length=1, max_length=255)
@@ -28,10 +35,7 @@ class EventCreate(EventBase):
     @field_validator("starts_at")
     @classmethod
     def _must_be_in_the_future(cls, value: datetime) -> datetime:
-        value = _as_utc(value)
-        if value <= utcnow():
-            raise ValueError("starts_at must be in the future")
-        return value
+        return _future_utc(value)
 
     @field_validator("code")
     @classmethod
@@ -52,8 +56,8 @@ class EventUpdate(BaseModel):
 
     @field_validator("starts_at")
     @classmethod
-    def _normalise_datetime(cls, value: datetime | None) -> datetime | None:
-        return _as_utc(value) if value is not None else None
+    def _must_be_in_the_future(cls, value: datetime | None) -> datetime | None:
+        return _future_utc(value) if value is not None else None
 
     @field_validator("code")
     @classmethod

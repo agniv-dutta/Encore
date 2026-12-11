@@ -16,6 +16,7 @@ class EventService:
         self.events = EventRepository(db)
 
     def create(self, payload: EventCreate) -> Event:
+        """Create an event after enforcing the unique event-code rule."""
         if self.events.get_by_code(payload.code):
             raise ConflictError("Event code already exists")
 
@@ -35,6 +36,7 @@ class EventService:
         return event
 
     def update(self, event_id: int, payload: EventUpdate) -> Event:
+        """Apply a partial event update while preserving seat inventory."""
         event = self.events.get(event_id)
         if event is None:
             raise NotFoundError("Event not found")
@@ -64,6 +66,7 @@ class EventService:
         return event
 
     def delete(self, event_id: int) -> None:
+        """Delete an event only when it has no confirmed bookings."""
         event = self.events.get(event_id)
         if event is None:
             raise NotFoundError("Event not found")
@@ -74,6 +77,7 @@ class EventService:
         self.db.commit()
 
     def add_seats(self, event_id: int, payload: EventAddSeats) -> Event:
+        """Atomically increase the capacity and available seats of an upcoming event."""
         event = self.events.get(event_id)
         if event is None:
             raise NotFoundError("Event not found")
@@ -103,4 +107,5 @@ class EventService:
         )
 
     def search(self, params: EventSearchParams) -> list[Event]:
+        """Search events using the requested combinable filters."""
         return self.events.search(params)

@@ -17,6 +17,7 @@ class AuthService:
         self.users = UserRepository(db)
 
     def register(self, payload: RegisterRequest) -> User:
+        """Create a user with a normalized email and a hashed password."""
         email = payload.email.strip().lower()
         if self.users.get_by_email(email):
             raise ConflictError("Email already registered")
@@ -38,6 +39,7 @@ class AuthService:
         return user
 
     def authenticate(self, email: str, password: str) -> User:
+        """Verify credentials without revealing whether the email exists."""
         user = self.users.get_by_email(email)
         # Same generic error for both branches to avoid user enumeration.
         if user is None or not verify_password(password, user.password_hash):
