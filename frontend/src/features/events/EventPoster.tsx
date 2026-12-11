@@ -1,11 +1,13 @@
 import { format, isSameDay } from "date-fns";
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/Button";
 import { CategoryTag } from "@/components/CategoryTag";
 import { Countdown } from "@/components/Countdown";
 import { SeatStrip } from "@/components/SeatStrip";
+import { Stamp } from "@/components/Stamp";
 import type { EventRead } from "@/lib/api";
+import { hasStarted } from "@/lib/clock";
 import { formatPrice } from "@/lib/format";
 import { deterministicTilt } from "@/lib/tilt";
 
@@ -32,6 +34,11 @@ export function EventPoster({
   const startsAt = new Date(event.starts_at);
   const tilt = deterministicTilt(event.id);
   const isToday = isSameDay(startsAt, now);
+  const started = hasStarted(event.starts_at, now);
+  const soldOut = event.seats_available <= 0;
+  const reasonId = useId();
+
+  const disabledReason = started ? "Doors closed" : soldOut ? "Sold out" : null;
 
   const style = {
     "--poster-tilt": `${tilt}deg`,
@@ -43,8 +50,18 @@ export function EventPoster({
       style={style}
       className={`poster-tilt deckle-edge relative flex flex-col justify-between border-2 border-ink bg-paper-deep p-5 shadow-[4px_4px_0_var(--ink)] lg:-m-1 ${
         featured ? "lg:col-span-2" : ""
-      }`.trim()}
+      } ${started ? "opacity-75 saturate-50" : ""}`.trim()}
     >
+      {started ? (
+        <div className="pointer-events-none absolute top-14 right-4 z-10">
+          <Stamp text="DOORS CLOSED" tone="ink" tilt={-8} />
+        </div>
+      ) : soldOut ? (
+        <div className="pointer-events-none absolute top-14 right-4 z-10">
+          <Stamp text="SOLD OUT" tone="vermilion" slam tilt={-12} />
+        </div>
+      ) : null}
+
       <div>
         <div
           className={`halftone-band -mx-5 -mt-5 mb-4 flex items-center justify-between border-b-2 border-ink px-5 py-2 ${BAND_ACCENT[event.category]}`}
@@ -85,10 +102,21 @@ export function EventPoster({
         </div>
         <SeatStrip total={event.total_seats} available={event.seats_available} />
         {onBook ? (
-          <div className="pt-1">
-            <Button variant="vermilion" onClick={() => onBook(event)} className="w-full">
+          <div className="space-y-1 pt-1">
+            <Button
+              variant="vermilion"
+              disabled={Boolean(disabledReason)}
+              aria-describedby={disabledReason ? reasonId : undefined}
+              onClick={() => onBook(event)}
+              className="w-full"
+            >
               Book
             </Button>
+            {disabledReason ? (
+              <p id={reasonId} className="sr-only">
+                {disabledReason}
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>

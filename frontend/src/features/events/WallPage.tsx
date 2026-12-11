@@ -1,10 +1,14 @@
+import { useState } from "react";
 import { Button } from "@/components/Button";
+import { BookingSlip } from "@/features/bookings/BookingSlip";
+import type { EventRead } from "@/lib/api";
 import { EventPoster } from "./EventPoster";
 import { Pasteboard } from "./Pasteboard";
 import { useEventFilters } from "./useEventFilters";
 import { useEventSearch, useEventsList } from "./useEvents";
 
 export function WallPage() {
+  const [selectedEvent, setSelectedEvent] = useState<EventRead | null>(null);
   const {
     filters,
     priceError,
@@ -109,7 +113,13 @@ export function WallPage() {
         <>
           <div className="grid grid-flow-dense grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-4">
             {items.map((event, idx) => (
-              <EventPoster key={event.id} event={event} featured={idx === 0} now={now} />
+              <EventPoster
+                key={event.id}
+                event={event}
+                featured={idx === 0}
+                now={now}
+                onBook={setSelectedEvent}
+              />
             ))}
           </div>
 
@@ -127,6 +137,8 @@ export function WallPage() {
           ) : null}
         </>
       )}
+
+      <BookingSlip event={selectedEvent} onClose={() => setSelectedEvent(null)} />
     </section>
   );
 }

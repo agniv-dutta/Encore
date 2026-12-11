@@ -94,7 +94,7 @@ describe("BookingSlip flow", () => {
     renderWall();
     await user.click(await screen.findByRole("button", { name: /^book$/i }));
 
-    const qtyInput = screen.getByLabelText(/tickets/i);
+    const qtyInput = screen.getByLabelText(/^tickets$/i);
     const decBtn = screen.getByRole("button", { name: /decrease tickets/i });
     const incBtn = screen.getByRole("button", { name: /increase tickets/i });
 
