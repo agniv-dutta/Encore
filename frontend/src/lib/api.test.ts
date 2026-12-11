@@ -111,10 +111,15 @@ describe("api client", () => {
   it("converts network errors into ApiError with status 0 and a friendly message", async () => {
     server.use(http.get("http://localhost:8000/api/events", () => HttpResponse.error()));
 
-    await expect(request("/api/events")).rejects.toMatchObject({
-      status: 0,
-      message: expect.stringMatching(/unreachable|connection|try again/i),
-    });
+    try {
+      await request("/api/events");
+      expect.unreachable("Should have thrown ApiError");
+    } catch (err) {
+      expect(err).toBeInstanceOf(ApiError);
+      const apiErr = err as ApiError;
+      expect(apiErr.status).toBe(0);
+      expect(apiErr.message).toMatch(/unreachable|connection|try again/i);
+    }
   });
 
   it("builds query strings dropping empty/undefined values and encoding dates as ISO UTC", () => {

@@ -5,8 +5,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
+import { ApiError, authApi } from "@/lib/api";
 import { useAuth } from "./AuthContext";
-import { AuthRequestError, loginUser, registerUser } from "./authApi";
 import { ClipboardShell } from "./ClipboardShell";
 import { PasswordField } from "./PasswordField";
 
@@ -39,12 +39,12 @@ export function RegisterPage() {
   async function onSubmit(values: RegisterValues) {
     setFormError(null);
     try {
-      await registerUser(values);
-      const token = await loginUser({ email: values.email, password: values.password });
+      await authApi.register(values);
+      const token = await authApi.login({ email: values.email, password: values.password });
       login(token.access_token);
       void navigate("/wall", { replace: true });
     } catch (err) {
-      if (err instanceof AuthRequestError) {
+      if (err instanceof ApiError) {
         if (err.status === 409) {
           setError("email", { message: "That email's already on the list" });
           return;

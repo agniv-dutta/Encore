@@ -1,6 +1,6 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { KitPage } from "./components/KitPage";
 import { NotFoundPage } from "./components/NotFoundPage";
@@ -10,6 +10,7 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { LockedLandingPage } from "./features/events/LockedLandingPage";
+import { registerUnauthorizedHandler } from "./lib/api";
 
 function HomeGate() {
   const { isAuthenticated } = useAuth();
@@ -17,6 +18,23 @@ function HomeGate() {
     return <Navigate to="/wall" replace />;
   }
   return <LockedLandingPage />;
+}
+
+function UnauthorizedSync() {
+  const { logout } = useAuth();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    registerUnauthorizedHandler(() => {
+      logout();
+      queryClient.clear();
+      void navigate("/login", { replace: true });
+    });
+    return () => registerUnauthorizedHandler(null);
+  }, [logout, queryClient, navigate]);
+
+  return null;
 }
 
 export function AppRoutes() {
@@ -34,6 +52,7 @@ export function AppRoutes() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <UnauthorizedSync />
         <AppShell>
           <Routes>
             <Route path="/" element={<HomeGate />} />

@@ -5,8 +5,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
+import { ApiError, authApi } from "@/lib/api";
 import { useAuth } from "./AuthContext";
-import { AuthRequestError, loginUser } from "./authApi";
 import { ClipboardShell } from "./ClipboardShell";
 import { PasswordField } from "./PasswordField";
 
@@ -48,11 +48,11 @@ export function LoginPage() {
   async function onSubmit(values: LoginValues) {
     setFormError(null);
     try {
-      const token = await loginUser(values);
+      const token = await authApi.login(values);
       login(token.access_token);
       void navigate(redirectTarget, { replace: true });
     } catch (err) {
-      if (err instanceof AuthRequestError) {
+      if (err instanceof ApiError) {
         if (err.status === 401) {
           setFormError("Name or password doesn't match");
           return;
