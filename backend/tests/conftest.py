@@ -1,4 +1,5 @@
 """Shared fixtures: an isolated file-backed SQLite DB per test + a TestClient."""
+
 import os
 from secrets import token_urlsafe
 

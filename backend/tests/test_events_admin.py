@@ -1,8 +1,10 @@
 """RED tests for admin event management (create / update / delete)."""
-from datetime import datetime, timedelta, timezone
+
+from datetime import UTC, datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
+
 from app.models import Booking, BookingStatus, Event, User
 from tests.helpers import create_event, event_payload
 
@@ -37,9 +39,7 @@ def test_anonymous_cannot_create_event(client):
 def test_duplicate_event_code_is_rejected_case_insensitively(client, admin_headers):
     create_event(client, admin_headers, code="EVT-DUP")
 
-    response = client.post(
-        "/api/events", json=event_payload(code="evt-dup"), headers=admin_headers
-    )
+    response = client.post("/api/events", json=event_payload(code="evt-dup"), headers=admin_headers)
 
     assert response.status_code == 409
     assert response.json()["detail"] == "Event code already exists"
@@ -53,15 +53,13 @@ def test_duplicate_event_code_is_rejected_case_insensitively(client, admin_heade
         {"total_seats": 0},
         {"category": "gala"},
         {
-            "starts_at": (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(),
+            "starts_at": (datetime.now(UTC) - timedelta(hours=1)).isoformat(),
         },
         {"name": ""},
     ],
 )
 def test_create_event_validation_errors(client, admin_headers, overrides):
-    response = client.post(
-        "/api/events", json=event_payload(**overrides), headers=admin_headers
-    )
+    response = client.post("/api/events", json=event_payload(**overrides), headers=admin_headers)
 
     assert response.status_code == 422
     assert isinstance(response.json()["detail"], str)
@@ -69,7 +67,7 @@ def test_create_event_validation_errors(client, admin_headers, overrides):
 
 def test_update_event_rejects_past_start_time(client, admin_headers, db_session):
     event = create_event(client, admin_headers)
-    past_start = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    past_start = (datetime.now(UTC) - timedelta(hours=1)).isoformat()
 
     response = client.put(
         f"/api/events/{event['id']}",

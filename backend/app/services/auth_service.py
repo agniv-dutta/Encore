@@ -1,4 +1,5 @@
 """Registration and credential verification rules."""
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 

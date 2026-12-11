@@ -1,4 +1,5 @@
 """Unit tests for password hashing and JWT helpers (no HTTP involved)."""
+
 from datetime import timedelta
 
 import jwt

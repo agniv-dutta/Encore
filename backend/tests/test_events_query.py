@@ -1,9 +1,11 @@
 """Tests for upcoming-events listing, pagination and search filters."""
-from datetime import datetime, timedelta, timezone
+
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
-from app.core.config import get_settings
 from freezegun import freeze_time
+
+from app.core.config import get_settings
 from tests.helpers import (
     auth_headers,
     create_event,
@@ -30,7 +32,7 @@ def _admin_headers(client, email) -> dict[str, str]:
 
 def _at(base: str, days: int) -> str:
     with freeze_time(base):
-        return (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
+        return (datetime.now(UTC) + timedelta(days=days)).isoformat()
 
 
 def test_list_requires_authentication(client):
@@ -41,15 +43,9 @@ def test_list_requires_authentication(client):
 @freeze_time(FROZEN_NOW)
 def _seed_three_events(client, admin_headers):
     return [
-        create_event(
-            client, admin_headers, code="EVT-A", starts_at=_at(FROZEN_NOW, 1)
-        ),
-        create_event(
-            client, admin_headers, code="EVT-B", starts_at=_at(FROZEN_NOW, 2)
-        ),
-        create_event(
-            client, admin_headers, code="EVT-C", starts_at=_at(FROZEN_NOW, 3)
-        ),
+        create_event(client, admin_headers, code="EVT-A", starts_at=_at(FROZEN_NOW, 1)),
+        create_event(client, admin_headers, code="EVT-B", starts_at=_at(FROZEN_NOW, 2)),
+        create_event(client, admin_headers, code="EVT-C", starts_at=_at(FROZEN_NOW, 3)),
     ]
 
 
@@ -94,12 +90,8 @@ def test_list_pagination_and_total_count(client, admin_email):
             starts_at=_at(FROZEN_NOW, index + 1),
         )
 
-    first = client.get(
-        "/api/events", params={"page": 1, "page_size": 10}, headers=headers
-    )
-    second = client.get(
-        "/api/events", params={"page": 2, "page_size": 10}, headers=headers
-    )
+    first = client.get("/api/events", params={"page": 1, "page_size": 10}, headers=headers)
+    second = client.get("/api/events", params={"page": 2, "page_size": 10}, headers=headers)
 
     assert first.status_code == 200
     assert first.json()["total"] == 12
@@ -114,10 +106,7 @@ def test_list_invalid_pagination_is_422(client, admin_email):
     headers = _admin_headers(client, admin_email)
 
     assert client.get("/api/events", params={"page": 0}, headers=headers).status_code == 422
-    assert (
-        client.get("/api/events", params={"page_size": 101}, headers=headers).status_code
-        == 422
-    )
+    assert client.get("/api/events", params={"page_size": 101}, headers=headers).status_code == 422
 
 
 @freeze_time(FROZEN_NOW)
@@ -180,15 +169,11 @@ def test_search_each_filter_works_alone(client, admin_email):
     headers = _admin_headers(client, admin_email)
     _seed_search_catalogue(client, headers)
 
-    by_venue = client.get(
-        "/api/events/search", params={"venue": "blue note"}, headers=headers
-    )
+    by_venue = client.get("/api/events/search", params={"venue": "blue note"}, headers=headers)
     by_category = client.get(
         "/api/events/search", params={"category": "conference"}, headers=headers
     )
-    by_price = client.get(
-        "/api/events/search", params={"min_price": "75.00"}, headers=headers
-    )
+    by_price = client.get("/api/events/search", params={"min_price": "75.00"}, headers=headers)
 
     assert [e["code"] for e in by_venue.json()] == ["EVT-JAZZ", "EVT-ROCK"]
     assert [e["code"] for e in by_category.json()] == ["EVT-PYCON"]
@@ -221,9 +206,7 @@ def test_search_with_no_matches_returns_empty_list(client, admin_email):
     headers = _admin_headers(client, admin_email)
     _seed_search_catalogue(client, headers)
 
-    response = client.get(
-        "/api/events/search", params={"q": "nothing-matches"}, headers=headers
-    )
+    response = client.get("/api/events/search", params={"q": "nothing-matches"}, headers=headers)
 
     assert response.status_code == 200
     assert response.json() == []
