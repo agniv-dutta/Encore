@@ -1,0 +1,255 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AuthProvider, TOKEN_STORAGE_KEY } from "@/features/auth/AuthContext";
+import type { EventRead } from "@/lib/api";
+import { server } from "@/mocks/server";
+import { WallPage } from "./WallPage";
+
+function makeJwt(): string {
+  const encode = (obj: Record<string, unknown>) =>
+    btoa(JSON.stringify(obj)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `${encode({ alg: "HS256", typ: "JWT" })}.${encode({
+    sub: "1",
+    role: "user",
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  })}.sig`;
+}
+
+function makeEvent(overrides: Partial<EventRead> = {}): EventRead {
+  return {
+    id: 1,
+    code: "JAZZ-01",
+    name: "Midnight Brass Quartet",
+    venue: "The Foundry",
+    category: "concert",
+    starts_at: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+    ticket_price: "1499.00",
+    total_seats: 80,
+    seats_available: 32,
+    created_at: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+function UrlProbe() {
+  const loc = useLocation();
+  return <output data-testid="url-probe">{`${loc.pathname}${loc.search}`}</output>;
+}
+
+function renderWallWithUrl(initialUrl = "/wall") {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[initialUrl]}>
+        <AuthProvider>
+          <Routes>
+            <Route
+              path="/wall"
+              element={
+                <>
+                  <UrlProbe />
+                  <WallPage />
+                </>
+              }
+            />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe("Pasteboard search and filters", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem(TOKEN_STORAGE_KEY, makeJwt());
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("debounces search input by 300ms, calls /api/events/search, and falls back to /api/events when cleared", async () => {
+    let listCalls = 0;
+    const searchUrls: string[] = [];
+
+    server.use(
+      http.get("*/api/events", () => {
+        listCalls += 1;
+        return HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 });
+      }),
+      http.get("*/api/events/search", ({ request }) => {
+        searchUrls.push(request.url);
+        return HttpResponse.json([makeEvent({ id: 2, name: "Velvet Jazz Trio" })]);
+      }),
+    );
+
+    renderWallWithUrl();
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Midnight Brass Quartet" })).toBeInTheDocument();
+    });
+    expect(listCalls).toBe(1);
+
+    vi.useFakeTimers();
+    const searchInput = screen.getByLabelText(/look for a show/i);
+    fireEvent.change(searchInput, { target: { value: "jazz" } });
+
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(searchUrls).toHaveLength(0);
+
+    await act(async () => {
+      vi.advanceTimersByTime(60);
+    });
+    vi.useRealTimers();
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Velvet Jazz Trio" })).toBeInTheDocument();
+    });
+    expect(searchUrls[0]).toContain("q=jazz");
+    expect(screen.getByTestId("url-probe")).toHaveTextContent("/wall?q=jazz");
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /clear all/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Midnight Brass Quartet" })).toBeInTheDocument();
+    });
+    expect(listCalls).toBe(2);
+    expect(screen.getByTestId("url-probe")).toHaveTextContent(/^\/wall$/);
+  });
+
+  it("supports category tape radiogroup with arrow-key navigation and aria-checked", async () => {
+    const user = userEvent.setup();
+    const categoriesSeen: Array<string | null> = [];
+
+    server.use(
+      http.get("*/api/events", () =>
+        HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
+      ),
+      http.get("*/api/events/search", ({ request }) => {
+        categoriesSeen.push(new URL(request.url).searchParams.get("category"));
+        return HttpResponse.json([makeEvent()]);
+      }),
+    );
+
+    renderWallWithUrl();
+    await waitFor(() => {
+      expect(screen.getByRole("radiogroup", { name: /category/i })).toBeInTheDocument();
+    });
+
+    const allTab = screen.getByRole("radio", { name: /all/i });
+    expect(allTab).toHaveAttribute("aria-checked", "true");
+
+    allTab.focus();
+    await user.keyboard("{ArrowRight}");
+
+    const concertTab = screen.getByRole("radio", { name: /concert/i });
+    expect(concertTab).toHaveFocus();
+    expect(concertTab).toHaveAttribute("aria-checked", "true");
+    expect(allTab).toHaveAttribute("aria-checked", "false");
+
+    await waitFor(() => {
+      expect(categoriesSeen).toContain("concert");
+    });
+    expect(screen.getByTestId("url-probe")).toHaveTextContent("category=concert");
+  });
+
+  it("validates invalid price and date ranges inline without calling the API", async () => {
+    const user = userEvent.setup();
+    let searchCalls = 0;
+
+    server.use(
+      http.get("*/api/events", () =>
+        HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
+      ),
+      http.get("*/api/events/search", () => {
+        searchCalls += 1;
+        return HttpResponse.json([]);
+      }),
+    );
+
+    renderWallWithUrl();
+    await waitFor(() => {
+      expect(screen.getByLabelText(/min price/i)).toBeInTheDocument();
+    });
+
+    const minInput = screen.getByLabelText(/min price/i);
+    const maxInput = screen.getByLabelText(/max price/i);
+    await user.type(minInput, "2000");
+    await user.type(maxInput, "500");
+
+    expect(screen.getByRole("alert")).toHaveTextContent(/min price/i);
+    expect(searchCalls).toBe(0);
+
+    await user.clear(minInput);
+    await user.clear(maxInput);
+
+    const fromInput = screen.getByLabelText(/from date/i);
+    const toInput = screen.getByLabelText(/to date/i);
+    fireEvent.change(fromInput, { target: { value: "2026-12-20" } });
+    fireEvent.change(toInput, { target: { value: "2026-12-10" } });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(/from date/i);
+    expect(searchCalls).toBe(0);
+  });
+
+  it("renders quick date chips, venue filter, active filter slips, and no-results one-click clear", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/api/events", () =>
+        HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
+      ),
+      http.get("*/api/events/search", () => HttpResponse.json([])),
+    );
+
+    renderWallWithUrl();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /tonight/i })).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: /tonight/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/nothing matches\. loosen a filter\?/i)).toBeInTheDocument();
+    });
+
+    expect(screen.getByRole("button", { name: /remove filter: from/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /clear filters/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Midnight Brass Quartet" })).toBeInTheDocument();
+    });
+  });
+
+  it("opens Pasteboard as an accessible dialog on mobile and closes on Escape", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/api/events", () =>
+        HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
+      ),
+    );
+
+    renderWallWithUrl();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /filters/i })).toBeInTheDocument();
+    });
+
+    const trigger = screen.getByRole("button", { name: /filters/i });
+    await user.click(trigger);
+
+    const dialog = screen.getByRole("dialog", { name: /filters/i });
+    expect(dialog).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: /filters/i })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+});
