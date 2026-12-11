@@ -6,7 +6,9 @@ import { KitPage } from "./components/KitPage";
 import { NotFoundPage } from "./components/NotFoundPage";
 import { AdminRoute } from "./features/auth/AdminRoute";
 import { AuthProvider, useAuth } from "./features/auth/AuthContext";
+import { LoginPage } from "./features/auth/LoginPage";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
+import { RegisterPage } from "./features/auth/RegisterPage";
 import { LockedLandingPage } from "./features/events/LockedLandingPage";
 
 function HomeGate() {
@@ -35,8 +37,8 @@ export function AppRoutes() {
         <AppShell>
           <Routes>
             <Route path="/" element={<HomeGate />} />
-            <Route path="/login" element={<section><h2>Log in</h2></section>} />
-            <Route path="/register" element={<section><h2>Get on the list</h2></section>} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
             <Route
               path="/wall"
               element={
