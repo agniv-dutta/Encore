@@ -1,5 +1,5 @@
 """Small HTTP helpers shared by the API-level tests."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 
@@ -37,7 +37,7 @@ def event_payload(**overrides) -> dict:
         "name": "Test Event",
         "venue": "Test Arena",
         "category": "concert",
-        "starts_at": (datetime.now(timezone.utc) + timedelta(days=7)).isoformat(),
+        "starts_at": (datetime.now(UTC) + timedelta(days=7)).isoformat(),
         "ticket_price": "25.00",
         "total_seats": 10,
     }

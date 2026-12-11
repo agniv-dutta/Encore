@@ -1,6 +1,7 @@
 """RED tests for registration, login and token issuing."""
 import jwt
 import pytest
+
 from app.core.config import get_settings
 from app.core.security import verify_password
 from app.models import User

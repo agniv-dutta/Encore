@@ -1,5 +1,5 @@
 """Password hashing and JWT issuing/decoding."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
@@ -25,7 +25,7 @@ def create_access_token(
 ) -> str:
     """Issue a signed JWT with subject, role and expiry claims."""
     settings = get_settings()
-    issued_at = datetime.now(timezone.utc)
+    issued_at = datetime.now(UTC)
     expires_at = issued_at + (
         expires_delta or timedelta(minutes=settings.access_token_expire_minutes)
     )

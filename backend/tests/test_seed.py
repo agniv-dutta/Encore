@@ -1,10 +1,10 @@
 """Tests for repeatable demo-data seeding."""
 
-from scripts.seed import seed_database
 from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.models import Category, Event, Role, User
+from scripts.seed import seed_database
 
 
 def test_seed_creates_admin_and_ten_sample_events(db_session):

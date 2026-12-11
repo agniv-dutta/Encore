@@ -1,5 +1,5 @@
 """RED tests for the persistence layer: constraints, defaults and relationships."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -14,7 +14,7 @@ def _event(**overrides) -> Event:
         "name": "PyCon",
         "venue": "Berlin",
         "category": Category.CONFERENCE,
-        "starts_at": datetime.now(timezone.utc) + timedelta(days=10),
+        "starts_at": datetime.now(UTC) + timedelta(days=10),
         "ticket_price": Decimal("49.99"),
         "total_seats": 100,
         "seats_available": 100,

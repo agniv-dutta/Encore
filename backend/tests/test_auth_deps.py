@@ -4,15 +4,16 @@ The protected routes below exist only in this test module so the production
 app never exposes a debug endpoint.
 """
 import pytest
+from fastapi import Depends
+from fastapi.testclient import TestClient
+from freezegun import freeze_time
+
 from app.api.deps import get_current_user, require_admin
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.security import create_access_token
 from app.main import create_app
 from app.models import User
-from fastapi import Depends
-from fastapi.testclient import TestClient
-from freezegun import freeze_time
 
 
 @pytest.fixture()
