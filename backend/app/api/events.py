@@ -15,6 +15,7 @@ from app.schemas.event import (
     EventSearchParams,
     EventUpdate,
 )
+from app.schemas.event_seats import EventAddSeats
 from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
@@ -58,6 +59,18 @@ def book_event(
 ) -> BookingRead:
     """Reserve tickets for the authenticated user."""
     return BookingService(db).book(event_id, user, payload)
+
+
+@router.post(
+    "/{event_id}/add-seats",
+    response_model=EventRead,
+    dependencies=[Depends(require_admin)],
+)
+def add_event_seats(
+    event_id: int, payload: EventAddSeats, db: Session = Depends(get_db)
+) -> EventRead:
+    """Increase an upcoming event's total and available seats."""
+    return EventService(db).add_seats(event_id, payload)
 
 
 @router.post(

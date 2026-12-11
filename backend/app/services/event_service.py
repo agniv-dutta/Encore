@@ -1,4 +1,5 @@
 """Event rules: unique codes, inventory consistency and safe deletion."""
+
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, NotFoundError
@@ -6,6 +7,7 @@ from app.core.time import utcnow
 from app.models import Event
 from app.repositories.event_repository import EventRepository
 from app.schemas.event import EventCreate, EventList, EventSearchParams, EventUpdate
+from app.schemas.event_seats import EventAddSeats
 
 
 class EventService:
@@ -70,6 +72,24 @@ class EventService:
 
         self.events.delete(event)
         self.db.commit()
+
+    def add_seats(self, event_id: int, payload: EventAddSeats) -> Event:
+        event = self.events.get(event_id)
+        if event is None:
+            raise NotFoundError("Event not found")
+
+        now = utcnow()
+        if event.starts_at <= now:
+            raise ConflictError("Cannot add seats to an event that has already started")
+        if not self.events.add_seats(event_id, payload.seats, now):
+            self.db.refresh(event)
+            if event.starts_at <= now:
+                raise ConflictError("Cannot add seats to an event that has already started")
+            raise ConflictError("Unable to add seats")
+
+        self.db.commit()
+        self.db.refresh(event)
+        return event
 
     def list_upcoming(self, page: int, page_size: int) -> EventList:
         """Return one page of future events, soonest first."""

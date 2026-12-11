@@ -1,7 +1,8 @@
 """Data access for events."""
+
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Booking, BookingStatus, Event
@@ -16,9 +17,7 @@ class EventRepository:
         return self.db.get(Event, event_id)
 
     def get_by_code(self, code: str) -> Event | None:
-        return self.db.scalar(
-            select(Event).where(func.upper(Event.code) == code.strip().upper())
-        )
+        return self.db.scalar(select(Event).where(func.upper(Event.code) == code.strip().upper()))
 
     def add(self, event: Event) -> Event:
         self.db.add(event)
@@ -39,6 +38,18 @@ class EventRepository:
         )
         return bool(count)
 
+    def add_seats(self, event_id: int, seats: int, now: datetime) -> bool:
+        result = self.db.execute(
+            update(Event)
+            .where(Event.id == event_id, Event.starts_at > now)
+            .values(
+                total_seats=Event.total_seats + seats,
+                seats_available=Event.seats_available + seats,
+            )
+            .execution_options(synchronize_session=False)
+        )
+        return result.rowcount == 1
+
     def list_upcoming(self, now: datetime, offset: int, limit: int) -> list[Event]:
         stmt = (
             select(Event)
@@ -50,9 +61,10 @@ class EventRepository:
         return list(self.db.scalars(stmt))
 
     def count_upcoming(self, now: datetime) -> int:
-        return self.db.scalar(
-            select(func.count()).select_from(Event).where(Event.starts_at > now)
-        ) or 0
+        return (
+            self.db.scalar(select(func.count()).select_from(Event).where(Event.starts_at > now))
+            or 0
+        )
 
     def search(self, params: EventSearchParams) -> list[Event]:
         stmt = (
