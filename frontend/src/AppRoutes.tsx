@@ -1,11 +1,10 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { KitPage } from "./components/KitPage";
 import { NotFoundPage } from "./components/NotFoundPage";
 import { AdminRoute } from "./features/auth/AdminRoute";
-import { StageDoorPage } from "./features/admin/StageDoorPage";
 import { AuthProvider, useAuth } from "./features/auth/AuthContext";
 import { LoginPage } from "./features/auth/LoginPage";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
@@ -14,6 +13,10 @@ import { StubDrawerPage } from "./features/bookings/StubDrawerPage";
 import { LockedLandingPage } from "./features/events/LockedLandingPage";
 import { WallPage } from "./features/events/WallPage";
 import { registerUnauthorizedHandler } from "./lib/api";
+
+const StageDoorPage = lazy(() =>
+  import("./features/admin/StageDoorPage").then((m) => ({ default: m.StageDoorPage })),
+);
 
 function HomeGate() {
   const { isAuthenticated } = useAuth();
@@ -81,7 +84,9 @@ export function AppRoutes() {
               path="/stage-door"
               element={
                 <AdminRoute>
-                  <StageDoorPage />
+                  <Suspense fallback={<p className="font-mono text-sm">Opening stage door…</p>}>
+                    <StageDoorPage />
+                  </Suspense>
                 </AdminRoute>
               }
             />
