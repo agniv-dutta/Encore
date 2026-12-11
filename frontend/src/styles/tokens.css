@@ -1,0 +1,26 @@
+:root {
+  --paper: #ede4cf;
+  --paper-deep: #ddd1b5;
+  --ink: #17140f;
+  --vermilion: #e4432d;
+  --pine: #1e4b3b;
+  --mustard: #f0b21a;
+  --pink: #f08cb4;
+  --stage: #0f0d0a;
+}
+
+@theme {
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-vermilion: var(--vermilion);
+  --color-pine: var(--pine);
+  --color-mustard: var(--mustard);
+  --color-pink: var(--pink);
+  --color-stage: var(--stage);
+
+  --font-display: "Big Shoulders Display", Impact, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
