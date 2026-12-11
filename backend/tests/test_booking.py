@@ -1,13 +1,18 @@
 """Tests for booking creation and seat-inventory rules."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC
 from decimal import Decimal
 
 import pytest
+from fastapi.testclient import TestClient
 from freezegun import freeze_time
 from sqlalchemy import select
+from sqlalchemy.orm import sessionmaker
 
 from app.core.config import get_settings
+from app.core.database import Base, get_db, make_engine
+from app.main import create_app
 from app.models import Booking, Event, User
 from tests.helpers import (
     auth_headers,
@@ -178,3 +183,46 @@ def test_booking_rejects_event_that_has_started(client, db_session):
     assert response.json()["detail"]
     assert db_session.get(Event, event["id"]).seats_available == 2
     assert _booking_count(db_session) == 0
+
+
+def test_concurrent_bookings_cannot_oversell_last_seat(tmp_path):
+    engine = make_engine(f"sqlite:///{tmp_path / 'booking-race.db'}")
+    Base.metadata.create_all(engine)
+    session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    app = create_app()
+
+    def override_get_db():
+        db = session_factory()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        with TestClient(app) as setup_client:
+            admin_email = get_settings().admin_email
+            register_user(setup_client, admin_email, full_name="Admin")
+            register_user(setup_client, "race-user@example.com")
+            admin_headers = auth_headers(login_user(setup_client, admin_email))
+            user_headers = auth_headers(login_user(setup_client, "race-user@example.com"))
+            event = create_event(setup_client, admin_headers, total_seats=1)
+
+        def book_last_seat():
+            with TestClient(app) as concurrent_client:
+                return concurrent_client.post(
+                    f"/api/events/{event['id']}/book",
+                    json={"tickets": 1},
+                    headers=user_headers,
+                )
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            responses = list(executor.map(lambda _: book_last_seat(), range(2)))
+
+        assert sorted(response.status_code for response in responses) == [201, 409]
+        with session_factory() as db_session:
+            assert db_session.get(Event, event["id"]).seats_available == 0
+            assert len(db_session.scalars(select(Booking)).all()) == 1
+    finally:
+        engine.dispose()
