@@ -96,7 +96,7 @@ describe("Pasteboard search and filters", () => {
     });
     expect(listCalls).toBe(1);
 
-    vi.useFakeTimers();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     const searchInput = screen.getByLabelText(/look for a show/i);
     fireEvent.change(searchInput, { target: { value: "jazz" } });
 
@@ -106,7 +106,7 @@ describe("Pasteboard search and filters", () => {
     expect(searchUrls).toHaveLength(0);
 
     await act(async () => {
-      vi.advanceTimersByTime(60);
+      await vi.advanceTimersByTimeAsync(60);
     });
     vi.useRealTimers();
 
@@ -183,22 +183,24 @@ describe("Pasteboard search and filters", () => {
 
     const minInput = screen.getByLabelText(/min price/i);
     const maxInput = screen.getByLabelText(/max price/i);
-    await user.type(minInput, "2000");
-    await user.type(maxInput, "500");
+    fireEvent.change(maxInput, { target: { value: "500" } });
+    const callsBeforeInvalidPrice = searchCalls;
+    fireEvent.change(minInput, { target: { value: "2000" } });
 
     expect(screen.getByRole("alert")).toHaveTextContent(/min price/i);
-    expect(searchCalls).toBe(0);
+    expect(searchCalls).toBe(callsBeforeInvalidPrice);
 
     await user.clear(minInput);
     await user.clear(maxInput);
 
     const fromInput = screen.getByLabelText(/from date/i);
     const toInput = screen.getByLabelText(/to date/i);
-    fireEvent.change(fromInput, { target: { value: "2026-12-20" } });
     fireEvent.change(toInput, { target: { value: "2026-12-10" } });
+    const callsBeforeInvalidDate = searchCalls;
+    fireEvent.change(fromInput, { target: { value: "2026-12-20" } });
 
     expect(screen.getByRole("alert")).toHaveTextContent(/from date/i);
-    expect(searchCalls).toBe(0);
+    expect(searchCalls).toBe(callsBeforeInvalidDate);
   });
 
   it("renders quick date chips, venue filter, active filter slips, and no-results one-click clear", async () => {

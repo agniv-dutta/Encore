@@ -1,20 +1,33 @@
 import { Button } from "@/components/Button";
 import { EventPoster } from "./EventPoster";
-import { useEvents } from "./useEvents";
+import { Pasteboard } from "./Pasteboard";
+import { useEventFilters } from "./useEventFilters";
+import { useEventSearch, useEventsList } from "./useEvents";
 
 export function WallPage() {
   const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-    hasNextPage,
-    fetchNextPage,
-    isFetchingNextPage,
-  } = useEvents();
+    filters,
+    priceError,
+    dateError,
+    hasInvalidRange,
+    hasActiveFilters,
+    activeSlips,
+    updateParams,
+    clearAll,
+    applyDatePreset,
+  } = useEventFilters();
 
-  const items = data?.pages.flatMap((page) => page.items) ?? [];
-  const total = data?.pages[0]?.total ?? 0;
+  const listQuery = useEventsList(!hasActiveFilters && !hasInvalidRange);
+  const searchQuery = useEventSearch(filters, hasActiveFilters && !hasInvalidRange);
+
+  const isLoading = hasActiveFilters ? searchQuery.isLoading : listQuery.isLoading;
+  const isError = hasActiveFilters ? searchQuery.isError : listQuery.isError;
+  const refetch = hasActiveFilters ? searchQuery.refetch : listQuery.refetch;
+
+  const items = hasActiveFilters
+    ? (searchQuery.data ?? [])
+    : (listQuery.data?.pages.flatMap((page) => page.items) ?? []);
+  const total = hasActiveFilters ? items.length : (listQuery.data?.pages[0]?.total ?? 0);
   const now = new Date();
 
   const countLabel = total === 1 ? "1 bill on the wall" : `${total} bills on the wall`;
@@ -34,6 +47,16 @@ export function WallPage() {
           </p>
         ) : null}
       </header>
+
+      <Pasteboard
+        filters={filters}
+        priceError={priceError}
+        dateError={dateError}
+        activeSlips={activeSlips}
+        onChange={updateParams}
+        onDatePreset={applyDatePreset}
+        onClearAll={clearAll}
+      />
 
       {isLoading ? (
         <div className="grid grid-flow-dense grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -68,9 +91,20 @@ export function WallPage() {
           </div>
         </div>
       ) : items.length === 0 ? (
-        <div className="border-2 border-dashed border-ink bg-paper-deep p-8 text-center">
-          <p className="font-display text-3xl uppercase">Nothing pasted up yet. Check back.</p>
-        </div>
+        hasActiveFilters ? (
+          <div className="space-y-4 border-2 border-dashed border-ink bg-paper-deep p-8 text-center">
+            <p className="font-display text-3xl uppercase">Nothing matches. Loosen a filter?</p>
+            <div>
+              <Button variant="ink" onClick={clearAll}>
+                Clear filters
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="border-2 border-dashed border-ink bg-paper-deep p-8 text-center">
+            <p className="font-display text-3xl uppercase">Nothing pasted up yet. Check back.</p>
+          </div>
+        )
       ) : (
         <>
           <div className="grid grid-flow-dense grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-4">
@@ -79,13 +113,13 @@ export function WallPage() {
             ))}
           </div>
 
-          {hasNextPage ? (
+          {!hasActiveFilters && listQuery.hasNextPage ? (
             <div className="flex justify-center pt-4">
               <Button
                 variant="ghost"
-                loading={isFetchingNextPage}
+                loading={listQuery.isFetchingNextPage}
                 loadingLabel="Pasting…"
-                onClick={() => void fetchNextPage()}
+                onClick={() => void listQuery.fetchNextPage()}
               >
                 Paste up more
               </Button>
