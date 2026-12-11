@@ -1,3 +1,7 @@
 export default function App() {
-  return <main />;
+  return (
+    <main>
+      <h1>Encore</h1>
+    </main>
+  );
 }
