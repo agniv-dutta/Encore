@@ -27,6 +27,8 @@ Load the deterministic browser-test fixtures with `make e2e-seed`. This command 
 
 To populate the local database, run `python -m scripts.seed` from `backend`. It is safe to rerun: users are matched by email and events by event code. The script creates an admin, a regular demo user, and 14 events across all categories, including sold-out, low-inventory, started, and long-title examples. Set `ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_EMAIL`, and `SEED_USER_PASSWORD` to override the local demo credentials before seeding.
 
+The Wall derives price ruler bounds from the loaded event data. Before the first page arrives, it uses a local fallback of 0–12,500, matching the demo catalogue's seeded price range.
+
 ## Environment variables
 
 | Variable | Used by | Purpose |

@@ -34,3 +34,43 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
 }
+
+.price-thumb {
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.price-thumb::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+}
+
+.price-thumb::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border: 2px solid var(--ink);
+  background: var(--mustard);
+  pointer-events: auto;
+}
+
+.price-thumb::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+
+.price-thumb::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--mustard);
+  pointer-events: auto;
+}
+
+.price-thumb:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}

@@ -264,7 +264,7 @@ describe("Pasteboard search and filters", () => {
     renderWallWithUrl();
     const minThumb = await screen.findByRole("slider", { name: /minimum price/i });
     const maxThumb = screen.getByRole("slider", { name: /maximum price/i });
-    expect(minThumb).toHaveAttribute("min", "450");
+    await waitFor(() => expect(minThumb).toHaveAttribute("min", "450"));
     expect(minThumb).toHaveAttribute("max", "12500");
     expect(maxThumb).toHaveAttribute("aria-valuetext");
 

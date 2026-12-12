@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/Button";
 import { Dialog } from "@/components/Dialog";
 import { Field } from "@/components/Field";
+import { formatPrice } from "@/lib/format";
+import type { PriceBounds } from "./priceBounds";
 import type { EventCategory } from "@/lib/api";
 import type { EventFilterState, FilterSlip } from "./useEventFilters";
 
@@ -43,13 +45,12 @@ const CATEGORY_OPTIONS: Array<{
   },
 ];
 
-const RULER_MAX = 10000;
-
 export interface PasteboardProps {
   filters: EventFilterState;
   priceError: string | null;
   dateError: string | null;
   activeSlips: FilterSlip[];
+  priceBounds: PriceBounds;
   onChange: (patch: Partial<Record<keyof EventFilterState, string>>) => void;
   onDatePreset: (preset: "tonight" | "weekend" | "month") => void;
   onClearAll: () => void;
@@ -59,6 +60,7 @@ function PasteboardControls({
   filters,
   priceError,
   dateError,
+  priceBounds,
   onChange,
   onDatePreset,
 }: Omit<PasteboardProps, "activeSlips" | "onClearAll">) {
@@ -110,8 +112,32 @@ function PasteboardControls({
     radioRefs.current[nextIdx]?.focus();
   }
 
-  const minSliderVal = filters.min_price ? Math.min(RULER_MAX, Math.max(0, Number(filters.min_price) || 0)) : 0;
-  const maxSliderVal = filters.max_price ? Math.min(RULER_MAX, Math.max(0, Number(filters.max_price) || RULER_MAX)) : RULER_MAX;
+  const range = Math.max(1, priceBounds.max - priceBounds.min);
+  const minValue = filters.min_price ? Number(filters.min_price) : priceBounds.min;
+  const maxValue = filters.max_price ? Number(filters.max_price) : priceBounds.max;
+  const minSliderVal = Math.min(priceBounds.max, Math.max(priceBounds.min, minValue));
+  const maxSliderVal = Math.min(priceBounds.max, Math.max(priceBounds.min, maxValue));
+  const fillStart = ((minSliderVal - priceBounds.min) / range) * 100;
+  const fillWidth = ((maxSliderVal - minSliderVal) / range) * 100;
+
+  function changeMin(value: number) {
+    onChange({ min_price: String(Math.min(value, maxSliderVal)) });
+  }
+
+  function changeMax(value: number) {
+    onChange({ max_price: String(Math.max(value, minSliderVal)) });
+  }
+
+  function adjustByKeyboard(
+    event: KeyboardEvent<HTMLInputElement>,
+    value: number,
+    change: (next: number) => void,
+  ) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    change(value + direction * 50 * (event.shiftKey ? 10 : 1));
+  }
 
   return (
     <div className="space-y-4">
@@ -229,7 +255,9 @@ function PasteboardControls({
             <Field label="Min price">
               <input
                 type="number"
-                min={0}
+                min={priceBounds.min}
+                max={priceBounds.max}
+                step={50}
                 value={filters.min_price}
                 placeholder="0"
                 onChange={(e) => onChange({ min_price: e.target.value })}
@@ -239,40 +267,56 @@ function PasteboardControls({
             <Field label="Max price">
               <input
                 type="number"
-                min={0}
+                min={priceBounds.min}
                 value={filters.max_price}
-                placeholder="10000"
+                max={priceBounds.max}
+                step={50}
+                placeholder={String(priceBounds.max)}
                 onChange={(e) => onChange({ max_price: e.target.value })}
                 className="focus-ring min-h-[44px] w-full border-2 border-ink bg-paper px-2.5 py-2 font-mono text-xs"
               />
             </Field>
           </div>
 
-          <div
-            aria-hidden="true"
-            className="border-t-2 border-ink bg-[repeating-linear-gradient(90deg,var(--ink)_0_1px,transparent_1px_12px)] bg-[length:100%_6px] bg-top bg-no-repeat pt-2"
-          >
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                type="range"
-                tabIndex={-1}
-                min={0}
-                max={RULER_MAX}
-                step={50}
-                value={minSliderVal}
-                onChange={(e) => onChange({ min_price: e.target.value })}
-                className="w-full accent-ink"
-              />
-              <input
-                type="range"
-                tabIndex={-1}
-                min={0}
-                max={RULER_MAX}
-                step={50}
-                value={maxSliderVal}
-                onChange={(e) => onChange({ max_price: e.target.value })}
-                className="w-full accent-ink"
-              />
+          <div className="relative mx-2 h-8" aria-label="Price range ruler">
+            <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-paper" />
+            <div
+              className="absolute top-1/2 h-1 -translate-y-1/2 bg-vermilion"
+              style={{ left: `${fillStart}%`, width: `${fillWidth}%` }}
+            />
+            <input
+              type="range"
+              aria-label="Minimum price"
+              aria-valuemin={priceBounds.min}
+              aria-valuemax={priceBounds.max}
+              aria-valuenow={minSliderVal}
+              aria-valuetext={formatPrice(minSliderVal)}
+              min={priceBounds.min}
+              max={priceBounds.max}
+              step={50}
+              value={minSliderVal}
+              onChange={(e) => changeMin(Number(e.target.value))}
+              onKeyDown={(e) => adjustByKeyboard(e, minSliderVal, changeMin)}
+              className="price-thumb absolute inset-0 z-10 w-full"
+            />
+            <input
+              type="range"
+              aria-label="Maximum price"
+              aria-valuemin={priceBounds.min}
+              aria-valuemax={priceBounds.max}
+              aria-valuenow={maxSliderVal}
+              aria-valuetext={formatPrice(maxSliderVal)}
+              min={priceBounds.min}
+              max={priceBounds.max}
+              step={50}
+              value={maxSliderVal}
+              onChange={(e) => changeMax(Number(e.target.value))}
+              onKeyDown={(e) => adjustByKeyboard(e, maxSliderVal, changeMax)}
+              className="price-thumb absolute inset-0 z-20 w-full"
+            />
+            <div className="absolute inset-x-0 top-0 flex justify-between font-mono text-[10px]" aria-hidden="true">
+              <span>{formatPrice(priceBounds.min)}</span>
+              <span>{formatPrice(priceBounds.max)}</span>
             </div>
           </div>
 
@@ -294,6 +338,7 @@ export function Pasteboard({
   activeSlips,
   onChange,
   onDatePreset,
+  priceBounds,
   onClearAll,
 }: PasteboardProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -315,6 +360,7 @@ export function Pasteboard({
             filters={filters}
             priceError={priceError}
             dateError={dateError}
+            priceBounds={priceBounds}
             onChange={onChange}
             onDatePreset={onDatePreset}
           />
@@ -331,6 +377,7 @@ export function Pasteboard({
           filters={filters}
           priceError={priceError}
           dateError={dateError}
+          priceBounds={priceBounds}
           onChange={onChange}
           onDatePreset={onDatePreset}
         />

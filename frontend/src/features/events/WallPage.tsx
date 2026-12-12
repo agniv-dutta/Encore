@@ -4,6 +4,7 @@ import { BookingSlip } from "@/features/bookings/BookingSlip";
 import type { EventRead } from "@/lib/api";
 import { EventPoster } from "./EventPoster";
 import { Pasteboard } from "./Pasteboard";
+import { DEFAULT_PRICE_BOUNDS } from "./priceBounds";
 import { useEventFilters } from "./useEventFilters";
 import { useEventSearch, useEventsList } from "./useEvents";
 
@@ -32,6 +33,10 @@ export function WallPage() {
     ? (searchQuery.data ?? [])
     : (listQuery.data?.pages.flatMap((page) => page.items) ?? []);
   const total = hasActiveFilters ? items.length : (listQuery.data?.pages[0]?.total ?? 0);
+  const prices = listQuery.data?.pages.flatMap((page) => page.items.map((event) => Number(event.ticket_price))) ?? [];
+  const priceBounds = prices.length
+    ? { min: Math.floor(Math.min(...prices) / 50) * 50, max: Math.ceil(Math.max(...prices) / 50) * 50 }
+    : DEFAULT_PRICE_BOUNDS;
   const now = new Date();
 
   const countLabel = total === 1 ? "1 bill on the wall" : `${total} bills on the wall`;
@@ -57,6 +62,7 @@ export function WallPage() {
         priceError={priceError}
         dateError={dateError}
         activeSlips={activeSlips}
+        priceBounds={priceBounds}
         onChange={updateParams}
         onDatePreset={applyDatePreset}
         onClearAll={clearAll}

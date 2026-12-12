@@ -268,7 +268,7 @@ describe("StubDrawerPage", () => {
     expect(screen.queryByText(/upcoming \(0\)/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/opening the drawer/i)).not.toBeInTheDocument();
 
-    resolveResponse(HttpResponse.json([]) as unknown as Response);
+    resolveResponse(HttpResponse.json([]));
     expect(await screen.findByText(/your drawer's empty/i)).toBeInTheDocument();
   });
 
