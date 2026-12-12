@@ -186,8 +186,11 @@ describe("Pasteboard search and filters", () => {
     const theatre = screen.getByRole("radio", { name: /theatre/i });
 
     expect(group).toBeInTheDocument();
-    expect([all, concert, conference, sports, theatre].filter((option) => option.getAttribute("aria-checked") === "true"))
-      .toHaveLength(1);
+    expect(
+      [all, concert, conference, sports, theatre].filter(
+        (option) => option.getAttribute("aria-checked") === "true",
+      ),
+    ).toHaveLength(1);
     expect(all).toHaveClass("bg-ink");
     expect(concert).toHaveClass("bg-paper");
     expect(conference).toHaveClass("bg-paper");
@@ -221,6 +224,7 @@ describe("Pasteboard search and filters", () => {
     );
 
     renderWallWithUrl();
+    await user.click(await screen.findByRole("button", { name: /more filters/i }));
     await waitFor(() => {
       expect(screen.getByLabelText(/min price/i)).toBeInTheDocument();
     });
@@ -252,7 +256,10 @@ describe("Pasteboard search and filters", () => {
     server.use(
       http.get("*/api/events", () =>
         HttpResponse.json({
-          items: [makeEvent({ id: 1, ticket_price: "450.00" }), makeEvent({ id: 2, ticket_price: "12500.00" })],
+          items: [
+            makeEvent({ id: 1, ticket_price: "450.00" }),
+            makeEvent({ id: 2, ticket_price: "12500.00" }),
+          ],
           total: 2,
           page: 1,
           page_size: 10,
@@ -262,6 +269,7 @@ describe("Pasteboard search and filters", () => {
     );
 
     renderWallWithUrl();
+    await user.click(await screen.findByRole("button", { name: /more filters/i }));
     const minThumb = await screen.findByRole("slider", { name: /minimum price/i });
     const maxThumb = screen.getByRole("slider", { name: /maximum price/i });
     await waitFor(() => expect(minThumb).toHaveAttribute("min", "450"));
@@ -288,6 +296,7 @@ describe("Pasteboard search and filters", () => {
     );
 
     renderWallWithUrl();
+    await user.click(await screen.findByRole("button", { name: /more filters/i }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /tonight/i })).toBeInTheDocument();
     });
@@ -315,14 +324,15 @@ describe("Pasteboard search and filters", () => {
       http.get("*/api/events", () =>
         HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
       ),
+      http.get("*/api/events/search", () => HttpResponse.json([makeEvent()])),
     );
 
     renderWallWithUrl();
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /filters/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^filters/i })).toBeInTheDocument();
     });
 
-    const trigger = screen.getByRole("button", { name: /filters/i });
+    const trigger = screen.getByRole("button", { name: /^filters/i });
     await user.click(trigger);
 
     const dialog = screen.getByRole("dialog", { name: /filters/i });
@@ -339,22 +349,29 @@ describe("Pasteboard search and filters", () => {
       http.get("*/api/events", () =>
         HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
       ),
+      http.get("*/api/events/search", () => HttpResponse.json([makeEvent()])),
     );
 
     renderWallWithUrl();
     await screen.findByRole("heading", { name: "Midnight Brass Quartet" });
-    expect(screen.getByRole("button", { name: /more filters/i })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: /more filters/i })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
     expect(screen.queryByLabelText(/venue/i)).not.toBeInTheDocument();
     expect(screen.getByRole("radiogroup", { name: /category/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /more filters/i }));
-    expect(screen.getByRole("button", { name: /more filters/i })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: /more filters/i })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
     expect(screen.getByLabelText(/venue/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/min price/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /tonight/i }));
     const slip = await screen.findByRole("button", { name: /remove filter: from/i });
-    const wallCount = screen.getByText(/1 bill on the wall/i);
+    const wallCount = await screen.findByText(/1 bill on the wall/i);
     expect(slip.parentElement?.parentElement).toContainElement(wallCount);
   });
 });

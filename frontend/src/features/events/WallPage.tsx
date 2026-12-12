@@ -33,9 +33,15 @@ export function WallPage() {
     ? (searchQuery.data ?? [])
     : (listQuery.data?.pages.flatMap((page) => page.items) ?? []);
   const total = hasActiveFilters ? items.length : (listQuery.data?.pages[0]?.total ?? 0);
-  const prices = listQuery.data?.pages.flatMap((page) => page.items.map((event) => Number(event.ticket_price))) ?? [];
+  const prices =
+    listQuery.data?.pages.flatMap((page) =>
+      page.items.map((event) => Number(event.ticket_price)),
+    ) ?? [];
   const priceBounds = prices.length
-    ? { min: Math.floor(Math.min(...prices) / 50) * 50, max: Math.ceil(Math.max(...prices) / 50) * 50 }
+    ? {
+        min: Math.floor(Math.min(...prices) / 50) * 50,
+        max: Math.ceil(Math.max(...prices) / 50) * 50,
+      }
     : DEFAULT_PRICE_BOUNDS;
   const now = new Date();
 
@@ -50,11 +56,6 @@ export function WallPage() {
           </p>
           <h2 className="font-display text-5xl uppercase tracking-tight">The Wall</h2>
         </div>
-        {!isLoading && !isError ? (
-          <p aria-live="polite" className="font-mono text-xs uppercase tracking-wider">
-            {countLabel}
-          </p>
-        ) : null}
       </header>
 
       <Pasteboard
@@ -63,6 +64,7 @@ export function WallPage() {
         dateError={dateError}
         activeSlips={activeSlips}
         priceBounds={priceBounds}
+        resultCount={!isLoading && !isError ? countLabel : null}
         onChange={updateParams}
         onDatePreset={applyDatePreset}
         onClearAll={clearAll}
