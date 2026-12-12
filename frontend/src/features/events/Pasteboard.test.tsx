@@ -247,6 +247,37 @@ describe("Pasteboard search and filters", () => {
     expect(searchCalls).toBe(callsBeforeInvalidDate);
   });
 
+  it("uses accessible dual price thumbs bounded by event prices and synced to number inputs", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/api/events", () =>
+        HttpResponse.json({
+          items: [makeEvent({ id: 1, ticket_price: "450.00" }), makeEvent({ id: 2, ticket_price: "12500.00" })],
+          total: 2,
+          page: 1,
+          page_size: 10,
+        }),
+      ),
+      http.get("*/api/events/search", () => HttpResponse.json([])),
+    );
+
+    renderWallWithUrl();
+    const minThumb = await screen.findByRole("slider", { name: /minimum price/i });
+    const maxThumb = screen.getByRole("slider", { name: /maximum price/i });
+    expect(minThumb).toHaveAttribute("min", "450");
+    expect(minThumb).toHaveAttribute("max", "12500");
+    expect(maxThumb).toHaveAttribute("aria-valuetext");
+
+    const minInput = screen.getByLabelText(/min price/i);
+    fireEvent.change(minInput, { target: { value: "1000" } });
+    expect(minThumb).toHaveValue("1000");
+    expect(screen.getByTestId("url-probe")).toHaveTextContent("min_price=1000");
+
+    minThumb.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(minThumb).toHaveValue("1050");
+  });
+
   it("renders quick date chips, venue filter, active filter slips, and no-results one-click clear", async () => {
     const user = userEvent.setup();
     server.use(
