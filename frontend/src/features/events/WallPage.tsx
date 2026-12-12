@@ -30,9 +30,11 @@ export function WallPage() {
   const refetch = hasActiveFilters ? searchQuery.refetch : listQuery.refetch;
 
   const items = hasActiveFilters
-    ? (searchQuery.data ?? [])
+    ? (searchQuery.data?.pages.flatMap((page) => page.items) ?? [])
     : (listQuery.data?.pages.flatMap((page) => page.items) ?? []);
-  const total = hasActiveFilters ? items.length : (listQuery.data?.pages[0]?.total ?? 0);
+  const total = hasActiveFilters
+    ? (searchQuery.data?.pages[0]?.total ?? 0)
+    : (listQuery.data?.pages[0]?.total ?? 0);
   const prices =
     listQuery.data?.pages.flatMap((page) =>
       page.items.map((event) => Number(event.ticket_price)),
@@ -131,13 +133,17 @@ export function WallPage() {
             ))}
           </div>
 
-          {!hasActiveFilters && listQuery.hasNextPage ? (
+          {(hasActiveFilters ? searchQuery.hasNextPage : listQuery.hasNextPage) ? (
             <div className="flex justify-center pt-4">
               <Button
                 variant="ghost"
-                loading={listQuery.isFetchingNextPage}
+                loading={
+                  hasActiveFilters ? searchQuery.isFetchingNextPage : listQuery.isFetchingNextPage
+                }
                 loadingLabel="Pasting…"
-                onClick={() => void listQuery.fetchNextPage()}
+                onClick={() =>
+                  void (hasActiveFilters ? searchQuery.fetchNextPage() : listQuery.fetchNextPage())
+                }
               >
                 Paste up more
               </Button>

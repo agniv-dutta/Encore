@@ -14,7 +14,7 @@ export const eventsApi = {
   list(page = 1, pageSize = 10): Promise<EventList> {
     return request<EventList>(`/api/events${buildQueryString({ page, page_size: pageSize })}`);
   },
-  search(params: EventSearchParams): Promise<EventRead[]> {
+  search(params: EventSearchParams, page = 1, pageSize = 10): Promise<EventList> {
     const qs = buildQueryString({
       q: params.q,
       venue: params.venue,
@@ -23,8 +23,10 @@ export const eventsApi = {
       date_to: params.date_to,
       min_price: params.min_price,
       max_price: params.max_price,
+      page,
+      page_size: pageSize,
     });
-    return request<EventRead[]>(`/api/events/search${qs}`);
+    return request<EventList>(`/api/events/search${qs}`);
   },
   create(payload: EventCreate): Promise<EventRead> {
     return request<EventRead>("/api/events", { method: "POST", body: payload });

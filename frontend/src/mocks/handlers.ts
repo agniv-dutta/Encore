@@ -107,7 +107,13 @@ export const handlers: HttpHandler[] = [
     if (!payload) {
       return HttpResponse.json({ detail: "Not authenticated" }, { status: 401 });
     }
-    const claims = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+    const parsedPayload: unknown = JSON.parse(
+      atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
+    );
+    const claims =
+      typeof parsedPayload === "object" && parsedPayload !== null
+        ? (parsedPayload as Record<string, unknown>)
+        : {};
     return HttpResponse.json({
       id: Number(claims.sub ?? 1),
       email: "reader@example.com",
@@ -132,6 +138,8 @@ export const handlers: HttpHandler[] = [
 
   http.get("*/api/events/search", ({ request }) => {
     const url = new URL(request.url);
+    const page = Number(url.searchParams.get("page") ?? "1");
+    const pageSize = Number(url.searchParams.get("page_size") ?? "10");
     const q = url.searchParams.get("q")?.toLowerCase() ?? "";
     const category = url.searchParams.get("category");
     const filtered = defaultMockEvents.filter((ev) => {
@@ -143,7 +151,13 @@ export const handlers: HttpHandler[] = [
       }
       return true;
     });
-    return HttpResponse.json(filtered);
+    const offset = (page - 1) * pageSize;
+    return HttpResponse.json({
+      items: filtered.slice(offset, offset + pageSize),
+      total: filtered.length,
+      page,
+      page_size: pageSize,
+    });
   }),
 
   http.post("*/api/events/:id/book", async ({ params, request }) => {

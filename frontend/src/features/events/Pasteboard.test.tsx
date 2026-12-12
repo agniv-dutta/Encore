@@ -42,6 +42,10 @@ function makeEvent(overrides: Partial<EventRead> = {}): EventRead {
   };
 }
 
+function searchPage(items: EventRead[], total = items.length) {
+  return { items, total, page: 1, page_size: 10 };
+}
+
 function UrlProbe() {
   const loc = useLocation();
   return <output data-testid="url-probe">{`${loc.pathname}${loc.search}`}</output>;
@@ -93,7 +97,7 @@ describe("Pasteboard search and filters", () => {
       }),
       http.get("*/api/events/search", ({ request }) => {
         searchUrls.push(request.url);
-        return HttpResponse.json([makeEvent({ id: 2, name: "Velvet Jazz Trio" })]);
+        return HttpResponse.json(searchPage([makeEvent({ id: 2, name: "Velvet Jazz Trio" })]));
       }),
     );
 
@@ -149,7 +153,7 @@ describe("Pasteboard search and filters", () => {
       ),
       http.get("*/api/events/search", ({ request }) => {
         categoriesSeen.push(new URL(request.url).searchParams.get("category"));
-        return HttpResponse.json([makeEvent()]);
+        return HttpResponse.json(searchPage([makeEvent()]));
       }),
     );
 
@@ -219,7 +223,7 @@ describe("Pasteboard search and filters", () => {
       ),
       http.get("*/api/events/search", () => {
         searchCalls += 1;
-        return HttpResponse.json([]);
+        return HttpResponse.json(searchPage([]));
       }),
     );
 
@@ -265,7 +269,7 @@ describe("Pasteboard search and filters", () => {
           page_size: 10,
         }),
       ),
-      http.get("*/api/events/search", () => HttpResponse.json([])),
+      http.get("*/api/events/search", () => HttpResponse.json(searchPage([]))),
     );
 
     renderWallWithUrl();
@@ -292,7 +296,7 @@ describe("Pasteboard search and filters", () => {
       http.get("*/api/events", () =>
         HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
       ),
-      http.get("*/api/events/search", () => HttpResponse.json([])),
+      http.get("*/api/events/search", () => HttpResponse.json(searchPage([]))),
     );
 
     renderWallWithUrl();
@@ -324,7 +328,7 @@ describe("Pasteboard search and filters", () => {
       http.get("*/api/events", () =>
         HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
       ),
-      http.get("*/api/events/search", () => HttpResponse.json([makeEvent()])),
+      http.get("*/api/events/search", () => HttpResponse.json(searchPage([makeEvent()]))),
     );
 
     renderWallWithUrl();
@@ -349,7 +353,7 @@ describe("Pasteboard search and filters", () => {
       http.get("*/api/events", () =>
         HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
       ),
-      http.get("*/api/events/search", () => HttpResponse.json([makeEvent()])),
+      http.get("*/api/events/search", () => HttpResponse.json(searchPage([makeEvent()]))),
     );
 
     renderWallWithUrl();

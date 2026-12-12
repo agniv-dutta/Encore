@@ -1,6 +1,6 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { endOfDay, startOfDay } from "date-fns";
-import { eventsApi, type EventList, type EventRead, type EventSearchParams } from "@/lib/api";
+import { eventsApi, type EventList, type EventSearchParams } from "@/lib/api";
 import type { EventFilterState } from "./useEventFilters";
 
 export const EVENTS_PAGE_SIZE = 10;
@@ -34,9 +34,12 @@ export function useEventsList(enabled = true) {
 
 export function useEventSearch(filters: EventFilterState, enabled: boolean) {
   const params = toSearchParams(filters);
-  return useQuery<EventRead[]>({
+  return useInfiniteQuery<EventList>({
     queryKey: ["events", "search", params],
+    initialPageParam: 1,
     enabled,
-    queryFn: () => eventsApi.search(params),
+    queryFn: ({ pageParam }) => eventsApi.search(params, Number(pageParam), EVENTS_PAGE_SIZE),
+    getNextPageParam: (lastPage) =>
+      lastPage.page * lastPage.page_size < lastPage.total ? lastPage.page + 1 : undefined,
   });
 }
