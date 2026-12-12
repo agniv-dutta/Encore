@@ -25,6 +25,8 @@ Load the deterministic browser-test fixtures with `make e2e-seed`. This command 
 1. From `backend`, create/activate a virtual environment, install `requirements-dev.txt`, copy `.env.example` to `.env`, and run `alembic upgrade head` then `uvicorn app.main:app --reload`.
 2. From `frontend`, run `npm ci` and `npm run dev`. Vite proxies `/api` to `http://localhost:8000` by default.
 
+The browser reserves a stable scrollbar gutter to prevent the masthead shifting between routes. To check it, compare the logo's horizontal position on `/wall` and `/stubs` while one route has vertical overflow and the other does not.
+
 To populate the local database, run `python -m scripts.seed` from `backend`. It is safe to rerun: users are matched by email and events by event code. The script creates an admin, a regular demo user, and 14 events across all categories, including sold-out, low-inventory, started, and long-title examples. Set `ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_EMAIL`, and `SEED_USER_PASSWORD` to override the local demo credentials before seeding.
 
 The Wall derives price ruler bounds from the loaded event data. Before the first page arrives, it uses a local fallback of 0–12,500, matching the demo catalogue's seeded price range.
@@ -88,7 +90,7 @@ TODO: add genuine screenshots for the Wall, filters, booking slip, Stub Drawer, 
 
 ## My AI Usage
 
-TODO: document the tools used, the work they assisted with, specific AI output you changed or rejected, and what you learned. Keep this account factual and personal.
+AI assistance was used to inspect the frontend and backend contracts, draft regression tests, and implement the fixes in `docs/IDE_FIX_PROMPTS.md`. For FIX-1, the initial evidence suggested an `enabled` query condition or a missing backend route. Code inspection showed that `useMyBookings` has no `enabled` guard and `/api/bookings/me` exists and is mounted, so those guesses were not treated as causes; the tests instead cover request authorization, loading, retry, and payload validation.
 
 ## Design decisions and trade-offs
 
