@@ -210,4 +210,72 @@ describe("StubDrawerPage", () => {
     });
     expect(screen.getByRole("link", { name: /find a show|the wall/i })).toHaveAttribute("href", "/wall");
   });
+
+  it("requests my bookings once with the stored bearer token", async () => {
+    let calls = 0;
+    let authorization: string | null = null;
+    server.use(
+      http.get("*/api/bookings/me", ({ request }) => {
+        calls += 1;
+        authorization = request.headers.get("authorization");
+        return HttpResponse.json([]);
+      }),
+    );
+
+    renderStubs();
+    await screen.findByText(/your drawer's empty/i);
+
+    expect(calls).toBe(1);
+    expect(authorization).toBe(`Bearer ${makeJwt()}`);
+  });
+
+  it.each([500, 404, 0])("shows a retryable error after booking request failure (%i)", async (status) => {
+    const user = userEvent.setup();
+    let calls = 0;
+    server.use(
+      http.get("*/api/bookings/me", () => {
+        calls += 1;
+        if (calls === 1) {
+          return status === 0
+            ? HttpResponse.error()
+            : HttpResponse.json({ detail: "request failed" }, { status });
+        }
+        return HttpResponse.json([]);
+      }),
+    );
+
+    renderStubs();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText(/opening the drawer/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /retry/i }));
+    expect(await screen.findByText(/your drawer's empty/i)).toBeInTheDocument();
+    expect(calls).toBe(2);
+  });
+
+  it("does not show zero tab counts or a plain loading line while bookings load", async () => {
+    let resolveResponse!: (response: Response) => void;
+    server.use(
+      http.get("*/api/bookings/me", () =>
+        new Promise((resolve) => {
+          resolveResponse = resolve;
+        }),
+      ),
+    );
+
+    renderStubs();
+    expect(await screen.findByRole("region", { name: /stub drawer/i })).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByText(/upcoming \(0\)/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/opening the drawer/i)).not.toBeInTheDocument();
+
+    resolveResponse(HttpResponse.json([]) as unknown as Response);
+    expect(await screen.findByText(/your drawer's empty/i)).toBeInTheDocument();
+  });
+
+  it("shows malformed booking payloads as an error state", async () => {
+    server.use(http.get("*/api/bookings/me", () => HttpResponse.json({ unexpected: true })));
+
+    renderStubs();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /retry/i })).toBeInTheDocument();
+  });
 });
