@@ -47,11 +47,12 @@ export function EventPoster({
 
   return (
     <article
+      data-event-state={started ? "started" : soldOut ? "sold-out" : "available"}
       data-tilt={String(tilt)}
       style={style}
-      className={`poster-tilt deckle-edge relative flex flex-col justify-between border-2 border-ink bg-paper-deep p-5 shadow-[4px_4px_0_var(--ink)] lg:-m-1 ${
+      className={`poster-tilt deckle-edge relative flex flex-col justify-between border-2 border-ink bg-paper-deep p-5 shadow-[4px_4px_0_var(--ink)] lg:-m-3 ${
         featured ? "lg:col-span-2" : ""
-      } ${started ? "opacity-75 saturate-50" : ""}`.trim()}
+      } ${started ? "poster-bleached" : ""}`.trim()}
     >
       {started ? (
         <div className="pointer-events-none absolute top-14 right-4 z-10">
@@ -70,7 +71,9 @@ export function EventPoster({
           <span className="font-mono text-xs font-semibold uppercase tracking-widest">
             {featured ? (isToday ? "Tonight's bill" : "Next up") : event.code}
           </span>
-          <span className="font-mono text-xs font-semibold uppercase">{format(startsAt, "HH:mm")}</span>
+          <span className="font-mono text-xs font-semibold uppercase">
+            {format(startsAt, "HH:mm")}
+          </span>
         </div>
 
         <div className="flex items-start justify-between gap-4 border-b-2 border-dashed border-ink pb-3">

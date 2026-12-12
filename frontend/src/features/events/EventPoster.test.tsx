@@ -36,7 +36,7 @@ describe("EventPoster Billposter treatment", () => {
     const poster = screen.getByRole("article");
 
     expect(poster).toHaveClass("deckle-edge");
-    expect(poster).toHaveClass("lg:-m-2");
+    expect(poster).toHaveClass("lg:-m-3");
     expect(Math.abs(Number(poster.getAttribute("data-tilt")))).toBeGreaterThan(1.5);
   });
 
@@ -47,5 +47,14 @@ describe("EventPoster Billposter treatment", () => {
     expect(poster).toHaveAttribute("data-event-state", "started");
     expect(poster).toHaveClass("poster-bleached");
     expect(screen.getByText("DOORS CLOSED")).toBeVisible();
+  });
+
+  it("keeps sold-out inventory marked with a readable stamp", () => {
+    renderPoster(makeEvent({ is_sold_out: true, seats_available: 0 }));
+    const poster = screen.getByRole("article");
+
+    expect(poster).toHaveAttribute("data-event-state", "sold-out");
+    expect(screen.getByText("SOLD OUT")).toBeVisible();
+    expect(screen.getByRole("button", { name: /book/i })).toBeDisabled();
   });
 });
