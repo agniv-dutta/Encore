@@ -4,13 +4,13 @@
   inset: 0;
   pointer-events: none;
   z-index: 40;
-  opacity: 0.06;
+  opacity: 0.08;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
 .halftone-band {
-  background-image: radial-gradient(circle, rgba(23, 20, 15, 0.14) 1px, transparent 1.25px);
+  background-image: radial-gradient(circle, rgba(23, 20, 15, 0.18) 1px, transparent 1.25px);
   background-size: 6px 6px;
 }
 
@@ -50,7 +50,14 @@
 }
 
 .overprint-title {
-  text-shadow: 2px 2px 0 rgba(228, 67, 45, 0.45);
+  text-shadow:
+    3px 2px 0 rgba(228, 67, 45, 0.42),
+    -1px -1px 0 rgba(30, 75, 59, 0.2);
+}
+
+.poster-bleached {
+  filter: grayscale(0.78);
+  opacity: 0.86;
 }
 
 .perforation-line {

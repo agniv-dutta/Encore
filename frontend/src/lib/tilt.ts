@@ -3,7 +3,7 @@ export function seededRandom(seed: number): number {
   return hash - Math.floor(hash);
 }
 
-export function deterministicTilt(seed: number, maxDegrees = 1.5): number {
+export function deterministicTilt(seed: number, maxDegrees = 2.5): number {
   const value = (seededRandom(seed) * 2 - 1) * maxDegrees;
   return Number(value.toFixed(2));
 }
