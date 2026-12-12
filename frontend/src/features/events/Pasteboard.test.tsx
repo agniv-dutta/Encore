@@ -374,4 +374,42 @@ describe("Pasteboard search and filters", () => {
     const wallCount = await screen.findByText(/1 bill on the wall/i);
     expect(slip.parentElement?.parentElement).toContainElement(wallCount);
   });
+
+  it("paginates filtered events, appends results, and resets to page one on filter change", async () => {
+    const user = userEvent.setup();
+    const searchRequests: URL[] = [];
+    server.use(
+      http.get("*/api/events", () =>
+        HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
+      ),
+      http.get("*/api/events/search", ({ request }) => {
+        const url = new URL(request.url);
+        searchRequests.push(url);
+        const category = url.searchParams.get("category");
+        const page = Number(url.searchParams.get("page"));
+        const event = category === "theatre"
+          ? makeEvent({ id: 30, name: "Theatre Result", category: "theatre" })
+          : page === 1
+            ? makeEvent({ id: 20, name: "Filtered First" })
+            : makeEvent({ id: 21, name: "Filtered Second" });
+        return HttpResponse.json({ items: [event], total: 12, page, page_size: 1 });
+      }),
+    );
+
+    renderWallWithUrl();
+    await screen.findByRole("heading", { name: "Midnight Brass Quartet" });
+    await user.click(screen.getByRole("radio", { name: /concert/i }));
+    await screen.findByRole("heading", { name: "Filtered First" });
+    expect(await screen.findByText(/12 bills on the wall/i)).toBeInTheDocument();
+    expect(searchRequests[0]?.searchParams.get("page")).toBe("1");
+
+    await user.click(screen.getByRole("button", { name: /paste up more/i }));
+    await screen.findByRole("heading", { name: "Filtered Second" });
+    expect(searchRequests[1]?.searchParams.get("page")).toBe("2");
+
+    await user.click(screen.getByRole("radio", { name: /theatre/i }));
+    await screen.findByRole("heading", { name: "Theatre Result" });
+    expect(searchRequests.at(-1)?.searchParams.get("page")).toBe("1");
+    expect(screen.getByTestId("url-probe")).toHaveTextContent("category=theatre");
+  });
 });

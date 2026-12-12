@@ -243,3 +243,39 @@ def test_search_route_is_not_captured_by_dynamic_id_route(client, admin_email):
 
     assert response.status_code == 200
     assert isinstance(response.json(), list)
+
+
+@freeze_time(FROZEN_NOW)
+def test_search_uses_paginated_envelope_and_filter_specific_totals(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+    _seed_search_catalogue(client, headers)
+
+    first = client.get(
+        "/api/events/search",
+        params={"category": "concert", "page": 1, "page_size": 1},
+        headers=headers,
+    )
+    second = client.get(
+        "/api/events/search",
+        params={"category": "concert", "page": 2, "page_size": 1},
+        headers=headers,
+    )
+    beyond = client.get(
+        "/api/events/search",
+        params={"category": "concert", "page": 3, "page_size": 1},
+        headers=headers,
+    )
+
+    assert first.status_code == second.status_code == beyond.status_code == 200
+    assert first.json()["total"] == second.json()["total"] == beyond.json()["total"] == 2
+    assert first.json()["page"] == 1
+    assert first.json()["page_size"] == 1
+    assert len(first.json()["items"]) == len(second.json()["items"]) == 1
+    assert beyond.json()["items"] == []
+
+
+def test_search_rejects_invalid_pagination(client, admin_email):
+    headers = _admin_headers(client, admin_email)
+
+    assert client.get("/api/events/search", params={"page": 0}, headers=headers).status_code == 422
+    assert client.get("/api/events/search", params={"page_size": 101}, headers=headers).status_code == 422
