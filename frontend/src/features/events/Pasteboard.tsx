@@ -5,12 +5,42 @@ import { Field } from "@/components/Field";
 import type { EventCategory } from "@/lib/api";
 import type { EventFilterState, FilterSlip } from "./useEventFilters";
 
-const CATEGORY_OPTIONS: Array<{ value: EventCategory | ""; label: string }> = [
-  { value: "", label: "All" },
-  { value: "concert", label: "Concert" },
-  { value: "conference", label: "Conference" },
-  { value: "sports", label: "Sports" },
-  { value: "theatre", label: "Theatre" },
+const CATEGORY_OPTIONS: Array<{
+  value: EventCategory | "";
+  label: string;
+  glyph: string;
+  color: string;
+  selected: string;
+}> = [
+  { value: "", label: "All", glyph: "✳", color: "text-ink", selected: "bg-ink text-paper" },
+  {
+    value: "concert",
+    label: "Concert",
+    glyph: "♫",
+    color: "text-vermilion",
+    selected: "bg-vermilion text-ink",
+  },
+  {
+    value: "conference",
+    label: "Conference",
+    glyph: "▤",
+    color: "text-pine",
+    selected: "bg-pine text-paper",
+  },
+  {
+    value: "sports",
+    label: "Sports",
+    glyph: "◆",
+    color: "text-mustard",
+    selected: "bg-mustard text-ink",
+  },
+  {
+    value: "theatre",
+    label: "Theatre",
+    glyph: "✦",
+    color: "text-pink",
+    selected: "bg-pink text-ink",
+  },
 ];
 
 const RULER_MAX = 10000;
@@ -127,9 +157,14 @@ function PasteboardControls({
                 onClick={() => onChange({ category: opt.value })}
                 onKeyDown={(e) => handleRadioKeyDown(e, idx)}
                 className={`focus-ring min-h-[44px] border-2 border-ink px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider ${
-                  checked ? "bg-ink text-paper" : "bg-mustard/60 text-ink hover:bg-mustard"
+                  checked
+                    ? `${opt.selected} border-[3px]`
+                    : "bg-paper text-ink hover:bg-paper-deep"
                 }`}
               >
+                <span aria-hidden="true" data-category-marker className={`mr-1 ${opt.color}`}>
+                  {opt.glyph}
+                </span>
                 {opt.label}
               </button>
             );
