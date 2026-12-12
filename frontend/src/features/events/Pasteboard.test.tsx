@@ -332,4 +332,29 @@ describe("Pasteboard search and filters", () => {
     expect(screen.queryByRole("dialog", { name: /filters/i })).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
   });
+
+  it("keeps desktop controls compact and places announced count beside removable slips", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/api/events", () =>
+        HttpResponse.json({ items: [makeEvent()], total: 1, page: 1, page_size: 10 }),
+      ),
+    );
+
+    renderWallWithUrl();
+    await screen.findByRole("heading", { name: "Midnight Brass Quartet" });
+    expect(screen.getByRole("button", { name: /more filters/i })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByLabelText(/venue/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: /category/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /more filters/i }));
+    expect(screen.getByRole("button", { name: /more filters/i })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText(/venue/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/min price/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /tonight/i }));
+    const slip = await screen.findByRole("button", { name: /remove filter: from/i });
+    const wallCount = screen.getByText(/1 bill on the wall/i);
+    expect(slip.parentElement?.parentElement).toContainElement(wallCount);
+  });
 });
