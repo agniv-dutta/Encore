@@ -25,6 +25,8 @@ Load the deterministic browser-test fixtures with `make e2e-seed`. This command 
 1. From `backend`, create/activate a virtual environment, install `requirements-dev.txt`, copy `.env.example` to `.env`, and run `alembic upgrade head` then `uvicorn app.main:app --reload`.
 2. From `frontend`, run `npm ci` and `npm run dev`. Vite proxies `/api` to `http://localhost:8000` by default.
 
+To populate the local database, run `python -m scripts.seed` from `backend`. It is safe to rerun: users are matched by email and events by event code. The script creates an admin, a regular demo user, and 14 events across all categories, including sold-out, low-inventory, started, and long-title examples. Set `ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_EMAIL`, and `SEED_USER_PASSWORD` to override the local demo credentials before seeding.
+
 ## Environment variables
 
 | Variable | Used by | Purpose |
@@ -34,6 +36,8 @@ Load the deterministic browser-test fixtures with `make e2e-seed`. This command 
 | `JWT_ALGORITHM` | API | JWT signing algorithm (default `HS256`) |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | API | Access-token lifetime |
 | `ADMIN_EMAIL` | API | Email promoted to admin on registration |
+| `SEED_ADMIN_PASSWORD` | Demo seed | Local seeded admin password (default `admin-pass`) |
+| `SEED_USER_EMAIL`, `SEED_USER_PASSWORD` | Demo seed | Local regular demo account (defaults `boxoffice@encore.dev` / `encore-pass`) |
 | `CORS_ORIGINS` | API | Comma-separated allowed browser origins |
 | `VITE_API_URL` | Frontend | API origin; use `/api` behind Nginx or leave unset for Vite proxy |
 | `VITE_CURRENCY` | Frontend | Currency symbol displayed in the UI |

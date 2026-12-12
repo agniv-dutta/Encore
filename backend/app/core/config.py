@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     admin_email: str = "admin@encore.dev"
+    seed_admin_password: str = "admin-pass"
+    seed_user_email: str = "boxoffice@encore.dev"
+    seed_user_password: str = "encore-pass"
     # Comma-separated browser origins; keep explicit because credentials are allowed.
     cors_origins: str = "http://localhost:5173"
 
