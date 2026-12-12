@@ -10,4 +10,11 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  server: {
+    // Optional same-origin dev path: set VITE_API_URL="" to use this proxy.
+    proxy: {
+      "/api": "http://localhost:8000",
+      "/health": "http://localhost:8000",
+    },
+  },
 });
