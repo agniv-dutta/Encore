@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/Button";
 import { ApiError, type BookingMeRead } from "@/lib/api";
@@ -11,7 +11,7 @@ import { useMyBookings } from "./useMyBookings";
 type StubTab = "upcoming" | "past";
 
 export function StubDrawerPage() {
-  useDocumentTitle("Stub Drawer · Encore");
+  useDocumentTitle("Stub Drawer \u00b7 Encore");
   const [activeTab, setActiveTab] = useState<StubTab>("upcoming");
   const [announcement, setAnnouncement] = useState("");
   const [cancelError, setCancelError] = useState<string | null>(null);
@@ -80,7 +80,7 @@ export function StubDrawerPage() {
             activeTab === "upcoming" ? "bg-ink text-paper" : "bg-paper-deep text-ink"
           }`}
         >
-          Upcoming ({isLoading ? "…" : upcoming.length})
+          Upcoming ({isLoading ? "\u2026" : upcoming.length})
         </button>
         <button
           type="button"
@@ -91,7 +91,7 @@ export function StubDrawerPage() {
             activeTab === "past" ? "bg-ink text-paper" : "bg-paper-deep text-ink"
           }`}
         >
-          Past &amp; void ({isLoading ? "…" : pastAndVoid.length})
+          Past &amp; void ({isLoading ? "\u2026" : pastAndVoid.length})
         </button>
       </div>
 

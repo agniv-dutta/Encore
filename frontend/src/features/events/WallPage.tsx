@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Button } from "@/components/Button";
 import { BookingSlip } from "@/features/bookings/BookingSlip";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -10,7 +10,7 @@ import { useEventFilters } from "./useEventFilters";
 import { useEventSearch, useEventsList } from "./useEvents";
 
 export function WallPage() {
-  useDocumentTitle("The Wall · Encore");
+  useDocumentTitle("The Wall \u00b7 Encore");
   const [selectedEvent, setSelectedEvent] = useState<EventRead | null>(null);
   const {
     filters,
@@ -142,7 +142,7 @@ export function WallPage() {
                 loading={
                   hasActiveFilters ? searchQuery.isFetchingNextPage : listQuery.isFetchingNextPage
                 }
-                loadingLabel="Pasting…"
+                loadingLabel="Pastingâ€¦"
                 onClick={() =>
                   void (hasActiveFilters ? searchQuery.fetchNextPage() : listQuery.fetchNextPage())
                 }
