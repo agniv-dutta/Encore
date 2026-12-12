@@ -232,7 +232,7 @@ def test_search_invalid_ranges_are_422(client, admin_email):
 
     assert bad_price.status_code == 422
     assert bad_dates.status_code == 422
-    assert isinstance(bad_price.json()["detail"], str)
+    assert isinstance(bad_price.json()["detail"], list)
 
 
 @freeze_time(FROZEN_NOW)

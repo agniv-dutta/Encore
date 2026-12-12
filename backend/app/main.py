@@ -1,6 +1,7 @@
 """FastAPI application factory."""
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -27,12 +28,11 @@ def create_app() -> FastAPI:
     async def _request_validation_error_handler(
         _request: Request, exc: RequestValidationError
     ) -> JSONResponse:
-        details = [
-            f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}"
-            for error in exc.errors()
-        ]
-        detail = "; ".join(details) or "Request validation failed"
-        return JSONResponse(status_code=422, content={"detail": detail})
+        # FastAPI's array shape lets clients map detail[].loc onto form fields.
+        return JSONResponse(
+            status_code=422,
+            content={"detail": jsonable_encoder(exc.errors())},
+        )
 
     return app
 

@@ -62,7 +62,9 @@ def test_create_event_validation_errors(client, admin_headers, overrides):
     response = client.post("/api/events", json=event_payload(**overrides), headers=admin_headers)
 
     assert response.status_code == 422
-    assert isinstance(response.json()["detail"], str)
+    detail = response.json()["detail"]
+    assert isinstance(detail, list)
+    assert detail
 
 
 def test_update_event_rejects_past_start_time(client, admin_headers, db_session):
@@ -76,7 +78,9 @@ def test_update_event_rejects_past_start_time(client, admin_headers, db_session)
     )
 
     assert response.status_code == 422
-    assert isinstance(response.json()["detail"], str)
+    detail = response.json()["detail"]
+    assert isinstance(detail, list)
+    assert detail
     db_session.expire_all()
     assert db_session.get(Event, event["id"]).starts_at == datetime.fromisoformat(
         event["starts_at"].replace("Z", "+00:00")
