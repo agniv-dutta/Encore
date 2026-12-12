@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./texture.css";
+@import "./ticket.css";
 
 html {
   color-scheme: light;
