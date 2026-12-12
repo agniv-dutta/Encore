@@ -175,6 +175,37 @@ describe("Pasteboard search and filters", () => {
     expect(screen.getByTestId("url-probe")).toHaveTextContent("category=concert");
   });
 
+  it("uses neutral unselected category options and category identity on the selected option", async () => {
+    const user = userEvent.setup();
+    renderWallWithUrl();
+    const group = await screen.findByRole("radiogroup", { name: /category/i });
+    const all = screen.getByRole("radio", { name: /all/i });
+    const concert = screen.getByRole("radio", { name: /concert/i });
+    const conference = screen.getByRole("radio", { name: /conference/i });
+    const sports = screen.getByRole("radio", { name: /sports/i });
+    const theatre = screen.getByRole("radio", { name: /theatre/i });
+
+    expect(group).toBeInTheDocument();
+    expect([all, concert, conference, sports, theatre].filter((option) => option.getAttribute("aria-checked") === "true"))
+      .toHaveLength(1);
+    expect(all).toHaveClass("bg-ink");
+    expect(concert).toHaveClass("bg-paper");
+    expect(conference).toHaveClass("bg-paper");
+    expect(sports).toHaveClass("bg-paper");
+    expect(theatre).toHaveClass("bg-paper");
+    expect(concert.querySelector("[data-category-marker]")).toHaveTextContent("♫");
+    expect(conference.querySelector("[data-category-marker]")).toHaveTextContent("▤");
+    expect(sports.querySelector("[data-category-marker]")).toHaveTextContent("◆");
+    expect(theatre.querySelector("[data-category-marker]")).toHaveTextContent("✦");
+
+    await user.click(concert);
+    expect(concert).toHaveAttribute("aria-checked", "true");
+    expect(concert).toHaveClass("bg-vermilion");
+    expect(concert).toHaveClass("border-[3px]");
+    expect(concert).toHaveClass("text-ink");
+    expect(all).toHaveAttribute("aria-checked", "false");
+  });
+
   it("validates invalid price and date ranges inline without calling the API", async () => {
     const user = userEvent.setup();
     let searchCalls = 0;
