@@ -75,13 +75,23 @@ class EventRepository:
             or 0
         )
 
-    def search(self, params: EventSearchParams) -> list[Event]:
+    def search(self, params: EventSearchParams, offset: int, limit: int) -> list[Event]:
         stmt = (
             select(Event)
             .where(*self._search_filters(params))
             .order_by(Event.starts_at.asc(), Event.id.asc())
+            .offset(offset)
+            .limit(limit)
         )
         return list(self.db.scalars(stmt))
+
+    def count_search(self, params: EventSearchParams) -> int:
+        return (
+            self.db.scalar(
+                select(func.count()).select_from(Event).where(*self._search_filters(params))
+            )
+            or 0
+        )
 
     @staticmethod
     def _search_filters(params: EventSearchParams) -> list:

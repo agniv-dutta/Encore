@@ -106,6 +106,12 @@ class EventService:
             page_size=page_size,
         )
 
-    def search(self, params: EventSearchParams) -> list[Event]:
-        """Search events using the requested combinable filters."""
-        return self.events.search(params)
+    def search(self, params: EventSearchParams, page: int, page_size: int) -> EventList:
+        """Search with composable filters and the same pagination envelope as the list."""
+        offset = (page - 1) * page_size
+        return EventList(
+            items=self.events.search(params, offset=offset, limit=page_size),
+            total=self.events.count_search(params),
+            page=page,
+            page_size=page_size,
+        )

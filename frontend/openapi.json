@@ -331,7 +331,7 @@
           "events"
         ],
         "summary": "Search Events",
-        "description": "Search the catalogue with any combination of optional filters.",
+        "description": "Search the catalogue with combinable filters and standard pagination.",
         "operationId": "search_events_api_events_search_get",
         "security": [
           {
@@ -460,6 +460,29 @@
               ],
               "title": "Max Price"
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 10,
+              "title": "Page Size"
+            }
           }
         ],
         "responses": {
@@ -468,11 +491,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EventRead"
-                  },
-                  "title": "Response Search Events Api Events Search Get"
+                  "$ref": "#/components/schemas/EventList"
                 }
               }
             }

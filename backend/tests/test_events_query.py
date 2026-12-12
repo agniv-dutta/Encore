@@ -58,7 +58,7 @@ def test_list_returns_only_upcoming_events_ordered_ascending(client, admin_email
         later_headers = _admin_headers(client, admin_email)
         response = client.get("/api/events", headers=later_headers)
 
-    assert response.status_code == 200
+    assert response.status_code == 200, response.text
     body = response.json()
     assert [event["code"] for event in body["items"]] == ["EVT-C"]
     assert body["total"] == 1
@@ -160,8 +160,8 @@ def test_search_by_name_is_case_insensitive(client, admin_email):
 
     response = client.get("/api/events/search", params={"q": "jazz"}, headers=headers)
 
-    assert response.status_code == 200
-    assert [event["code"] for event in response.json()] == ["EVT-JAZZ"]
+    assert response.status_code == 200, response.text
+    assert [event["code"] for event in response.json()["items"]] == ["EVT-JAZZ"]
 
 
 @freeze_time(FROZEN_NOW)
@@ -175,9 +175,9 @@ def test_search_each_filter_works_alone(client, admin_email):
     )
     by_price = client.get("/api/events/search", params={"min_price": "75.00"}, headers=headers)
 
-    assert [e["code"] for e in by_venue.json()] == ["EVT-JAZZ", "EVT-ROCK"]
-    assert [e["code"] for e in by_category.json()] == ["EVT-PYCON"]
-    assert [e["code"] for e in by_price.json()] == ["EVT-ROCK", "EVT-PYCON"]
+    assert [e["code"] for e in by_venue.json()["items"]] == ["EVT-JAZZ", "EVT-ROCK"]
+    assert [e["code"] for e in by_category.json()["items"]] == ["EVT-PYCON"]
+    assert [e["code"] for e in by_price.json()["items"]] == ["EVT-ROCK", "EVT-PYCON"]
 
 
 @freeze_time(FROZEN_NOW)
@@ -198,7 +198,7 @@ def test_search_combines_filters_and_date_range(client, admin_email):
     )
 
     assert response.status_code == 200
-    assert [event["code"] for event in response.json()] == ["EVT-JAZZ"]
+    assert [event["code"] for event in response.json()["items"]] == ["EVT-JAZZ"]
 
 
 @freeze_time(FROZEN_NOW)
@@ -209,7 +209,7 @@ def test_search_with_no_matches_returns_empty_list(client, admin_email):
     response = client.get("/api/events/search", params={"q": "nothing-matches"}, headers=headers)
 
     assert response.status_code == 200
-    assert response.json() == []
+    assert response.json()["items"] == []
 
 
 @freeze_time(FROZEN_NOW)
@@ -242,7 +242,7 @@ def test_search_route_is_not_captured_by_dynamic_id_route(client, admin_email):
     response = client.get("/api/events/search", headers=headers)
 
     assert response.status_code == 200
-    assert isinstance(response.json(), list)
+    assert isinstance(response.json()["items"], list)
 
 
 @freeze_time(FROZEN_NOW)
@@ -278,4 +278,7 @@ def test_search_rejects_invalid_pagination(client, admin_email):
     headers = _admin_headers(client, admin_email)
 
     assert client.get("/api/events/search", params={"page": 0}, headers=headers).status_code == 422
-    assert client.get("/api/events/search", params={"page_size": 101}, headers=headers).status_code == 422
+    assert (
+        client.get("/api/events/search", params={"page_size": 101}, headers=headers).status_code
+        == 422
+    )

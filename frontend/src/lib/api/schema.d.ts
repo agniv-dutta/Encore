@@ -148,7 +148,7 @@ export interface paths {
         };
         /**
          * Search Events
-         * @description Search the catalogue with any combination of optional filters.
+         * @description Search the catalogue with combinable filters and standard pagination.
          */
         get: operations["search_events_api_events_search_get"];
         put?: never;
@@ -696,6 +696,8 @@ export interface operations {
                 date_to?: string | null;
                 min_price?: number | string | null;
                 max_price?: number | string | null;
+                page?: number;
+                page_size?: number;
             };
             header?: never;
             path?: never;
@@ -709,7 +711,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EventRead"][];
+                    "application/json": components["schemas"]["EventList"];
                 };
             };
             /** @description Validation Error */

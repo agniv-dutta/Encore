@@ -1,12 +1,17 @@
 """Event endpoints: public queries and admin-only management."""
+
+from datetime import datetime
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi.exceptions import RequestValidationError
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_admin
 from app.core.database import get_db
-from app.models import User
+from app.models import Category, User
 from app.schemas.booking import BookingCreate, BookingRead
 from app.schemas.event import (
     EventCreate,
@@ -35,15 +40,35 @@ def list_events(
 # Registered before any "/{event_id}" route so "search" is never read as an id.
 @router.get(
     "/search",
-    response_model=list[EventRead],
+    response_model=EventList,
     dependencies=[Depends(get_current_user)],
 )
 def search_events(
-    params: Annotated[EventSearchParams, Query()],
+    q: str | None = None,
+    venue: str | None = None,
+    category: Category | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    min_price: Annotated[Decimal | None, Query(ge=0, max_digits=10, decimal_places=2)] = None,
+    max_price: Annotated[Decimal | None, Query(ge=0, max_digits=10, decimal_places=2)] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 10,
     db: Session = Depends(get_db),
-) -> list[EventRead]:
-    """Search the catalogue with any combination of optional filters."""
-    return EventService(db).search(params)
+) -> EventList:
+    """Search the catalogue with combinable filters and standard pagination."""
+    try:
+        params = EventSearchParams(
+            q=q,
+            venue=venue,
+            category=category,
+            date_from=date_from,
+            date_to=date_to,
+            min_price=min_price,
+            max_price=max_price,
+        )
+    except ValidationError as exc:
+        raise RequestValidationError(exc.errors()) from exc
+    return EventService(db).search(params, page, page_size)
 
 
 @router.post(
@@ -88,9 +113,7 @@ def create_event(payload: EventCreate, db: Session = Depends(get_db)) -> EventRe
     response_model=EventRead,
     dependencies=[Depends(require_admin)],
 )
-def update_event(
-    event_id: int, payload: EventUpdate, db: Session = Depends(get_db)
-) -> EventRead:
+def update_event(event_id: int, payload: EventUpdate, db: Session = Depends(get_db)) -> EventRead:
     return EventService(db).update(event_id, payload)
 
 
