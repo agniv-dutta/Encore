@@ -212,6 +212,7 @@ describe("StubDrawerPage", () => {
   });
 
   it("requests my bookings once with the stored bearer token", async () => {
+    const token = localStorage.getItem(TOKEN_STORAGE_KEY);
     let calls = 0;
     let authorization: string | null = null;
     server.use(
@@ -226,7 +227,7 @@ describe("StubDrawerPage", () => {
     await screen.findByText(/your drawer's empty/i);
 
     expect(calls).toBe(1);
-    expect(authorization).toBe(`Bearer ${makeJwt()}`);
+    expect(authorization).toBe(`Bearer ${token}`);
   });
 
   it.each([500, 404, 0])("shows a retryable error after booking request failure (%i)", async (status) => {

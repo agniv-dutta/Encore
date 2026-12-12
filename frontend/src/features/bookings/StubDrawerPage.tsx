@@ -47,7 +47,7 @@ export function StubDrawerPage() {
   }
 
   return (
-    <section aria-label="Stub Drawer" className="space-y-6">
+    <section aria-label="Stub Drawer" aria-busy={isLoading ? "true" : "false"} className="space-y-6">
       <header className="border-b-2 border-ink pb-3">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion-deep">
           Your Tickets
@@ -78,7 +78,7 @@ export function StubDrawerPage() {
             activeTab === "upcoming" ? "bg-ink text-paper" : "bg-paper-deep text-ink"
           }`}
         >
-          Upcoming ({upcoming.length})
+          Upcoming ({isLoading ? "…" : upcoming.length})
         </button>
         <button
           type="button"
@@ -89,12 +89,27 @@ export function StubDrawerPage() {
             activeTab === "past" ? "bg-ink text-paper" : "bg-paper-deep text-ink"
           }`}
         >
-          Past &amp; void ({pastAndVoid.length})
+          Past &amp; void ({isLoading ? "…" : pastAndVoid.length})
         </button>
       </div>
 
       {isLoading ? (
-        <p className="font-mono text-sm">Opening the drawer…</p>
+        <div className="grid gap-6 md:grid-cols-2" aria-label="Loading tickets">
+          {Array.from({ length: 2 }, (_, index) => (
+            <div
+              key={index}
+              aria-hidden="true"
+              className="border-2 border-ink/40 bg-paper-deep p-5"
+            >
+              <div className="h-3 w-24 bg-ink/15" />
+              <div className="mt-4 h-8 w-3/4 bg-ink/15" />
+              <div className="mt-2 h-4 w-1/2 bg-ink/10" />
+              <div className="mt-5 h-10 border-t border-dashed border-ink/30 pt-3">
+                <div className="h-4 w-2/3 bg-ink/10" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : isError ? (
         <div role="alert" className="border-2 border-ink bg-paper-deep p-6">
           <p className="font-display text-3xl uppercase">Drawer stuck</p>
