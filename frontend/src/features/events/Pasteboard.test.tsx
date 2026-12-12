@@ -308,7 +308,7 @@ describe("Pasteboard search and filters", () => {
     await user.click(screen.getByRole("button", { name: /tonight/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/nothing matches\. loosen a filter\?/i)).toBeInTheDocument();
+      expect(screen.getByText(/no matching bills in this stack/i)).toBeInTheDocument();
     });
 
     expect(screen.getByRole("button", { name: /remove filter: from/i })).toBeInTheDocument();
@@ -391,11 +391,12 @@ describe("Pasteboard search and filters", () => {
         searchRequests.push(url);
         const category = url.searchParams.get("category");
         const page = Number(url.searchParams.get("page"));
-        const event = category === "theatre"
-          ? makeEvent({ id: 30, name: "Theatre Result", category: "theatre" })
-          : page === 1
-            ? makeEvent({ id: 20, name: "Filtered First" })
-            : makeEvent({ id: 21, name: "Filtered Second" });
+        const event =
+          category === "theatre"
+            ? makeEvent({ id: 30, name: "Theatre Result", category: "theatre" })
+            : page === 1
+              ? makeEvent({ id: 20, name: "Filtered First" })
+              : makeEvent({ id: 21, name: "Filtered Second" });
         return HttpResponse.json({ items: [event], total: 12, page, page_size: 1 });
       }),
     );

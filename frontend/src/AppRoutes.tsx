@@ -113,7 +113,13 @@ export function AppRoutes() {
               path="/stage-door"
               element={
                 <AdminRoute>
-                  <Suspense fallback={<p className="font-mono text-sm">Opening stage door…</p>}>
+                  <Suspense
+                    fallback={
+                      <p role="status" className="font-mono text-sm">
+                        The clerk is unlocking the Stage Door…
+                      </p>
+                    }
+                  >
                     <StageDoorPage />
                   </Suspense>
                 </AdminRoute>

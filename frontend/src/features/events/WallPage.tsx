@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/Button";
 import { BookingSlip } from "@/features/bookings/BookingSlip";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -75,21 +75,26 @@ export function WallPage() {
       />
 
       {isLoading ? (
-        <div className="grid grid-flow-dense grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div
-              key={index}
-              aria-hidden="true"
-              className={`deckle-edge h-72 border-2 border-ink/40 bg-paper-deep p-5 ${
-                index === 0 ? "lg:col-span-2" : ""
-              }`}
-            >
-              <div className="h-6 w-24 bg-ink/15" />
-              <div className="mt-4 h-12 w-16 bg-ink/15" />
-              <div className="mt-4 h-8 w-3/4 bg-ink/15" />
-              <div className="mt-2 h-4 w-1/2 bg-ink/10" />
-            </div>
-          ))}
+        <div>
+          <p role="status" aria-live="polite" className="mb-3 font-serif text-lg italic">
+            The clerk is stacking fresh bills; give the paste a moment.
+          </p>
+          <div className="grid grid-flow-dense grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div
+                key={index}
+                aria-hidden="true"
+                className={`deckle-edge h-72 border-2 border-ink/40 bg-paper-deep p-5 ${
+                  index === 0 ? "lg:col-span-2" : ""
+                }`}
+              >
+                <div className="h-6 w-24 bg-ink/15" />
+                <div className="mt-4 h-12 w-16 bg-ink/15" />
+                <div className="mt-4 h-8 w-3/4 bg-ink/15" />
+                <div className="mt-2 h-4 w-1/2 bg-ink/10" />
+              </div>
+            ))}
+          </div>
         </div>
       ) : isError ? (
         <div
@@ -109,7 +114,9 @@ export function WallPage() {
       ) : items.length === 0 ? (
         hasActiveFilters ? (
           <div className="space-y-4 border-2 border-dashed border-ink bg-paper-deep p-8 text-center">
-            <p className="font-display text-3xl uppercase">Nothing matches. Loosen a filter?</p>
+            <p className="font-display text-3xl uppercase">
+              No matching bills in this stack. The clerk can widen the search.
+            </p>
             <div>
               <Button variant="ink" onClick={clearAll}>
                 Clear filters
@@ -118,7 +125,9 @@ export function WallPage() {
           </div>
         ) : (
           <div className="border-2 border-dashed border-ink bg-paper-deep p-8 text-center">
-            <p className="font-display text-3xl uppercase">Nothing pasted up yet. Check back.</p>
+            <p className="font-display text-3xl uppercase">
+              The clerk hasn&apos;t pasted a bill yet. Check back soon.
+            </p>
           </div>
         )
       ) : (

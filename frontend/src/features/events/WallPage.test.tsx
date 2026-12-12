@@ -85,6 +85,7 @@ describe("WallPage", () => {
     renderWall();
     const region = screen.getByRole("region", { name: /the wall|events/i });
     expect(region).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status")).toHaveTextContent(/clerk is stacking fresh bills/i);
 
     await waitFor(() => {
       expect(region).toHaveAttribute("aria-busy", "false");
@@ -164,7 +165,7 @@ describe("WallPage", () => {
 
     renderWall();
     await waitFor(() => {
-      expect(screen.getByText(/nothing pasted up yet\. check back\./i)).toBeInTheDocument();
+      expect(screen.getByText(/clerk hasn't pasted a bill yet/i)).toBeInTheDocument();
     });
   });
 

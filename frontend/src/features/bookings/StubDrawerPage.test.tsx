@@ -71,18 +71,30 @@ describe("StubDrawerPage", () => {
     const older = makeBooking({
       id: 10,
       booked_at: "2026-12-01T10:00:00Z",
-      event: { name: "Older Show", venue: "Hall A", starts_at: new Date(Date.now() + 4 * 86400_000).toISOString() },
+      event: {
+        name: "Older Show",
+        venue: "Hall A",
+        starts_at: new Date(Date.now() + 4 * 86400_000).toISOString(),
+      },
     });
     const newer = makeBooking({
       id: 20,
       booked_at: "2026-12-05T10:00:00Z",
-      event: { name: "Newer Show", venue: "Hall B", starts_at: new Date(Date.now() + 2 * 86400_000).toISOString() },
+      event: {
+        name: "Newer Show",
+        venue: "Hall B",
+        starts_at: new Date(Date.now() + 2 * 86400_000).toISOString(),
+      },
     });
     const cancelled = makeBooking({
       id: 30,
       status: "cancelled",
       can_cancel: false,
-      event: { name: "Voided Show", venue: "Hall C", starts_at: new Date(Date.now() + 5 * 86400_000).toISOString() },
+      event: {
+        name: "Voided Show",
+        venue: "Hall C",
+        starts_at: new Date(Date.now() + 5 * 86400_000).toISOString(),
+      },
     });
 
     server.use(http.get("*/api/bookings/me", () => HttpResponse.json([older, cancelled, newer])));
@@ -94,7 +106,7 @@ describe("StubDrawerPage", () => {
 
     const headings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(headings).toEqual(["Newer Show", "Older Show"]);
-    expect(screen.getByText(/#ENC-0020/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/#ENC-0020/i)).toHaveLength(2);
     expect(screen.getAllByText("₹2,998.00")).toHaveLength(2);
     expect(screen.getAllByRole("button", { name: /tear up/i })).toHaveLength(2);
 
@@ -155,7 +167,9 @@ describe("StubDrawerPage", () => {
     let cancelCalls = 0;
 
     server.use(
-      http.get("*/api/bookings/me", () => HttpResponse.json([makeBooking({ id: 101, tickets: 2 })])),
+      http.get("*/api/bookings/me", () =>
+        HttpResponse.json([makeBooking({ id: 101, tickets: 2 })]),
+      ),
       http.post("*/api/bookings/101/cancel", () => {
         cancelCalls += 1;
         return HttpResponse.json({
@@ -208,7 +222,10 @@ describe("StubDrawerPage", () => {
     await waitFor(() => {
       expect(screen.getByText(/your drawer's empty\. go find a show\./i)).toBeInTheDocument();
     });
-    expect(screen.getByRole("link", { name: /find a show|the wall/i })).toHaveAttribute("href", "/wall");
+    expect(screen.getByRole("link", { name: /find a show|the wall/i })).toHaveAttribute(
+      "href",
+      "/wall",
+    );
   });
 
   it("requests my bookings once with the stored bearer token", async () => {
@@ -230,41 +247,50 @@ describe("StubDrawerPage", () => {
     expect(authorization).toBe(`Bearer ${token}`);
   });
 
-  it.each([500, 404, 0])("shows a retryable error after booking request failure (%i)", async (status) => {
-    const user = userEvent.setup();
-    let calls = 0;
-    server.use(
-      http.get("*/api/bookings/me", () => {
-        calls += 1;
-        if (calls === 1) {
-          return status === 0
-            ? HttpResponse.error()
-            : HttpResponse.json({ detail: "request failed" }, { status });
-        }
-        return HttpResponse.json([]);
-      }),
-    );
+  it.each([500, 404, 0])(
+    "shows a retryable error after booking request failure (%i)",
+    async (status) => {
+      const user = userEvent.setup();
+      let calls = 0;
+      server.use(
+        http.get("*/api/bookings/me", () => {
+          calls += 1;
+          if (calls === 1) {
+            return status === 0
+              ? HttpResponse.error()
+              : HttpResponse.json({ detail: "request failed" }, { status });
+          }
+          return HttpResponse.json([]);
+        }),
+      );
 
-    renderStubs();
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
-    expect(screen.queryByText(/opening the drawer/i)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /retry/i }));
-    expect(await screen.findByText(/your drawer's empty/i)).toBeInTheDocument();
-    expect(calls).toBe(2);
-  });
+      renderStubs();
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      expect(screen.queryByText(/opening the drawer/i)).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: /retry/i }));
+      expect(await screen.findByText(/your drawer's empty/i)).toBeInTheDocument();
+      expect(calls).toBe(2);
+    },
+  );
 
   it("does not show zero tab counts or a plain loading line while bookings load", async () => {
     let resolveResponse!: (response: Response) => void;
     server.use(
-      http.get("*/api/bookings/me", () =>
-        new Promise((resolve) => {
-          resolveResponse = resolve;
-        }),
+      http.get(
+        "*/api/bookings/me",
+        () =>
+          new Promise((resolve) => {
+            resolveResponse = resolve;
+          }),
       ),
     );
 
     renderStubs();
-    expect(await screen.findByRole("region", { name: /stub drawer/i })).toHaveAttribute("aria-busy", "true");
+    expect(await screen.findByRole("region", { name: /stub drawer/i })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(/clerk is sorting your stubs/i);
     expect(screen.getByRole("tab", { name: /upcoming/i })).toHaveTextContent("…");
     expect(screen.queryByText(/upcoming \(0\)/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/opening the drawer/i)).not.toBeInTheDocument();

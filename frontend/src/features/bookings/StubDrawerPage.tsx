@@ -49,7 +49,11 @@ export function StubDrawerPage() {
   }
 
   return (
-    <section aria-label="Stub Drawer" aria-busy={isLoading ? "true" : "false"} className="space-y-6">
+    <section
+      aria-label="Stub Drawer"
+      aria-busy={isLoading ? "true" : "false"}
+      className="space-y-6"
+    >
       <header className="border-b-2 border-ink pb-3">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion-deep">
           Your Tickets
@@ -70,7 +74,11 @@ export function StubDrawerPage() {
         </div>
       ) : null}
 
-      <div role="tablist" aria-label="Stub categories" className="flex gap-2 border-b-2 border-ink pb-3">
+      <div
+        role="tablist"
+        aria-label="Stub categories"
+        className="flex gap-2 border-b-2 border-ink pb-3"
+      >
         <button
           type="button"
           role="tab"
@@ -96,26 +104,33 @@ export function StubDrawerPage() {
       </div>
 
       {isLoading ? (
-        <div className="grid gap-6 md:grid-cols-2" aria-label="Loading tickets">
-          {Array.from({ length: 2 }, (_, index) => (
-            <div
-              key={index}
-              aria-hidden="true"
-              className="border-2 border-ink/40 bg-paper-deep p-5"
-            >
-              <div className="h-3 w-24 bg-ink/15" />
-              <div className="mt-4 h-8 w-3/4 bg-ink/15" />
-              <div className="mt-2 h-4 w-1/2 bg-ink/10" />
-              <div className="mt-5 h-10 border-t border-dashed border-ink/30 pt-3">
-                <div className="h-4 w-2/3 bg-ink/10" />
+        <div>
+          <p role="status" aria-live="polite" className="mb-3 font-serif text-lg italic">
+            The clerk is sorting your stubs into the drawer.
+          </p>
+          <div className="grid gap-6 md:grid-cols-2" aria-label="Loading tickets">
+            {Array.from({ length: 2 }, (_, index) => (
+              <div
+                key={index}
+                aria-hidden="true"
+                className="border-2 border-ink/40 bg-paper-deep p-5"
+              >
+                <div className="h-3 w-24 bg-ink/15" />
+                <div className="mt-4 h-8 w-3/4 bg-ink/15" />
+                <div className="mt-2 h-4 w-1/2 bg-ink/10" />
+                <div className="mt-5 h-10 border-t border-dashed border-ink/30 pt-3">
+                  <div className="h-4 w-2/3 bg-ink/10" />
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       ) : isError ? (
         <div role="alert" className="border-2 border-ink bg-paper-deep p-6">
-          <p className="font-display text-3xl uppercase">Drawer stuck</p>
-          <p className="mt-1 font-mono text-xs">Couldn&apos;t load your stubs.</p>
+          <p className="font-display text-3xl uppercase">The drawer latch is stuck</p>
+          <p className="mt-1 font-mono text-xs">
+            The clerk can&apos;t fetch your stubs. Try that line again.
+          </p>
           <div className="mt-4">
             <Button variant="ink" onClick={() => void refetch()}>
               Retry
@@ -124,7 +139,9 @@ export function StubDrawerPage() {
         </div>
       ) : bookings.length === 0 ? (
         <div className="space-y-4 border-2 border-dashed border-ink bg-paper-deep p-8 text-center">
-          <p className="font-display text-3xl uppercase">Your drawer&apos;s empty. Go find a show.</p>
+          <p className="font-display text-3xl uppercase">
+            Your drawer&apos;s empty. Go find a show.
+          </p>
           <Link
             to="/wall"
             className="focus-ring inline-flex min-h-[44px] items-center border-2 border-ink bg-vermilion px-5 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-ink"

@@ -227,10 +227,10 @@ export function StageDoorPage() {
       </section>
 
       {isLoading ? (
-        <p className="text-sm">Loading run-sheet…</p>
+        <p role="status" className="font-serif text-lg italic">The clerk is counting the run-sheet&#8230;</p>
       ) : isError ? (
         <div role="alert" className="space-y-2 border border-vermilion p-4">
-          <p className="text-sm">Could not load run-sheet.</p>
+          <p className="text-sm">The clerk lost the run-sheet. Let&apos;s fetch it again.</p>
           <Button variant="vermilion" onClick={() => void refetch()}>
             Retry
           </Button>
