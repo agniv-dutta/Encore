@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/Button";
 import { ApiError, type BookingMeRead } from "@/lib/api";
 import { hasStarted } from "@/lib/clock";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { BookingTicket } from "./BookingTicket";
 import { useCancelBooking } from "./useCancelBooking";
 import { useMyBookings } from "./useMyBookings";
@@ -10,6 +11,7 @@ import { useMyBookings } from "./useMyBookings";
 type StubTab = "upcoming" | "past";
 
 export function StubDrawerPage() {
+  useDocumentTitle("Stub Drawer · Encore");
   const [activeTab, setActiveTab] = useState<StubTab>("upcoming");
   const [announcement, setAnnouncement] = useState("");
   const [cancelError, setCancelError] = useState<string | null>(null);

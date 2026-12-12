@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/Button";
 import { BookingSlip } from "@/features/bookings/BookingSlip";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import type { EventRead } from "@/lib/api";
 import { EventPoster } from "./EventPoster";
 import { Pasteboard } from "./Pasteboard";
@@ -9,6 +10,7 @@ import { useEventFilters } from "./useEventFilters";
 import { useEventSearch, useEventsList } from "./useEvents";
 
 export function WallPage() {
+  useDocumentTitle("The Wall · Encore");
   const [selectedEvent, setSelectedEvent] = useState<EventRead | null>(null);
   const {
     filters,

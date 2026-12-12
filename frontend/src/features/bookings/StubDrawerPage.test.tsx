@@ -265,6 +265,7 @@ describe("StubDrawerPage", () => {
 
     renderStubs();
     expect(await screen.findByRole("region", { name: /stub drawer/i })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("tab", { name: /upcoming/i })).toHaveTextContent("…");
     expect(screen.queryByText(/upcoming \(0\)/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/opening the drawer/i)).not.toBeInTheDocument();
 
