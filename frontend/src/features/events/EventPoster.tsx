@@ -34,8 +34,9 @@ export function EventPoster({
   const startsAt = new Date(event.starts_at);
   const tilt = deterministicTilt(event.id);
   const isToday = isSameDay(startsAt, now);
-  const started = hasStarted(event.starts_at, now);
-  const soldOut = event.seats_available <= 0;
+  // Server flags win under clock skew; the local clock keeps the state live.
+  const started = event.has_started || hasStarted(event.starts_at, now);
+  const soldOut = event.is_sold_out || event.seats_available <= 0;
   const reasonId = useId();
 
   const disabledReason = started ? "Doors closed" : soldOut ? "Sold out" : null;

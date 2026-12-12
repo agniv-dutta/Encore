@@ -60,6 +60,7 @@ export function useAddSeats() {
                   ...ev,
                   total_seats: ev.total_seats + payload.seats,
                   seats_available: ev.seats_available + payload.seats,
+                  is_sold_out: ev.seats_available + payload.seats <= 0,
                 }
               : ev,
           ),

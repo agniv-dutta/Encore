@@ -1,106 +1,34 @@
-export type UserRole = "user" | "admin";
-export type EventCategory = "concert" | "conference" | "sports" | "theatre";
-export type BookingStatus = "confirmed" | "cancelled";
+/**
+ * Frontend-facing aliases for the OpenAPI-generated contract.
+ *
+ * `schema.d.ts` is produced by `npm run contract:generate`; never edit it by
+ * hand. Keeping these aliases stable means a backend change still surfaces as
+ * a typecheck failure at every call site.
+ */
+import type { components, paths } from "./schema";
 
-export interface RegisterRequest {
-  email: string;
-  password: string;
-  full_name: string;
-}
+type Schemas = components["schemas"];
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
+export type UserRole = Schemas["Role"];
+export type EventCategory = Schemas["Category"];
+export type BookingStatus = Schemas["BookingStatus"];
 
-export interface UserRead {
-  id: number;
-  email: string;
-  full_name: string;
-  role: UserRole;
-  created_at: string;
-}
+export type RegisterRequest = Schemas["RegisterRequest"];
+export type LoginRequest = Schemas["LoginRequest"];
+export type UserRead = Schemas["UserRead"];
+export type TokenResponse = Schemas["Token"];
 
-export interface TokenResponse {
-  access_token: string;
-  token_type: string;
-}
+export type EventRead = Schemas["EventRead"];
+export type EventList = Schemas["EventList"];
+export type EventCreate = Schemas["EventCreate"];
+export type EventUpdate = Schemas["EventUpdate"];
+export type EventAddSeats = Schemas["EventAddSeats"];
 
-export interface EventRead {
-  id: number;
-  code: string;
-  name: string;
-  venue: string;
-  category: EventCategory;
-  starts_at: string;
-  ticket_price: string;
-  total_seats: number;
-  seats_available: number;
-  created_at: string;
-}
+export type BookingCreate = Schemas["BookingCreate"];
+export type BookingRead = Schemas["BookingRead"];
+export type EventSummary = Schemas["EventSummary"];
+export type BookingMeRead = Schemas["BookingMeRead"];
 
-export interface EventList {
-  items: EventRead[];
-  total: number;
-  page: number;
-  page_size: number;
-}
-
-export interface EventSearchParams {
-  q?: string;
-  venue?: string;
-  category?: EventCategory;
-  date_from?: Date | string;
-  date_to?: Date | string;
-  min_price?: number | string;
-  max_price?: number | string;
-}
-
-export interface EventCreate {
-  code: string;
-  name: string;
-  venue: string;
-  category: EventCategory;
-  starts_at: string;
-  ticket_price: string;
-  total_seats: number;
-}
-
-export interface EventUpdate {
-  code?: string;
-  name?: string;
-  venue?: string;
-  category?: EventCategory;
-  starts_at?: string;
-  ticket_price?: string;
-  total_seats?: number;
-}
-
-export interface EventAddSeats {
-  seats: number;
-}
-
-export interface BookingCreate {
-  tickets: number;
-}
-
-export interface BookingRead {
-  id: number;
-  user_id: number;
-  event_id: number;
-  tickets: number;
-  total_price: string;
-  booked_at: string;
-  status: BookingStatus;
-}
-
-export interface EventSummary {
-  name: string;
-  venue: string;
-  starts_at: string;
-}
-
-export interface BookingMeRead extends BookingRead {
-  event: EventSummary;
-  can_cancel: boolean;
-}
+export type EventSearchParams = NonNullable<
+  paths["/api/events/search"]["get"]["parameters"]["query"]
+>;

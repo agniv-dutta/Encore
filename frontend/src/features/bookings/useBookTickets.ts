@@ -7,9 +7,11 @@ interface BookVariables {
 }
 
 function decrementEventSeats(event: EventRead, tickets: number): EventRead {
+  const seatsAvailable = Math.max(0, event.seats_available - tickets);
   return {
     ...event,
-    seats_available: Math.max(0, event.seats_available - tickets),
+    seats_available: seatsAvailable,
+    is_sold_out: seatsAvailable <= 0,
   };
 }
 

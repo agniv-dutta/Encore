@@ -33,6 +33,8 @@ export const defaultMockEvents: EventRead[] = [
     total_seats: 80,
     seats_available: 32,
     created_at: new Date().toISOString(),
+    is_sold_out: false,
+    has_started: false,
   },
   {
     id: 2,
@@ -45,6 +47,8 @@ export const defaultMockEvents: EventRead[] = [
     total_seats: 120,
     seats_available: 0,
     created_at: new Date().toISOString(),
+    is_sold_out: true,
+    has_started: false,
   },
 ];
 
@@ -154,10 +158,12 @@ export const handlers: HttpHandler[] = [
       return HttpResponse.json({ detail: "Event not found" }, { status: 404 });
     }
     const body = (await request.json()) as EventAddSeats;
+    const seatsAvailable = event.seats_available + body.seats;
     return HttpResponse.json({
       ...event,
       total_seats: event.total_seats + body.seats,
-      seats_available: event.seats_available + body.seats,
+      seats_available: seatsAvailable,
+      is_sold_out: seatsAvailable <= 0,
     });
   }),
 
@@ -170,6 +176,8 @@ export const handlers: HttpHandler[] = [
         code: body.code.trim().toUpperCase(),
         seats_available: body.total_seats,
         created_at: new Date().toISOString(),
+        is_sold_out: body.total_seats <= 0,
+        has_started: false,
       },
       { status: 201 },
     );

@@ -20,7 +20,7 @@ function makeJwt(): string {
 }
 
 function makeEvent(overrides: Partial<EventRead> = {}): EventRead {
-  return {
+  const event: EventRead = {
     id: 1,
     code: "JAZZ-01",
     name: "Midnight Brass Quartet",
@@ -31,7 +31,14 @@ function makeEvent(overrides: Partial<EventRead> = {}): EventRead {
     total_seats: 80,
     seats_available: 32,
     created_at: new Date().toISOString(),
+    is_sold_out: false,
+    has_started: false,
     ...overrides,
+  };
+  return {
+    ...event,
+    is_sold_out: overrides.is_sold_out ?? event.seats_available <= 0,
+    has_started: overrides.has_started ?? new Date(event.starts_at).getTime() <= Date.now(),
   };
 }
 

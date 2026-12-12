@@ -29,7 +29,7 @@ export function BookingSlip({ event, onClose }: BookingSlipProps) {
     return null;
   }
 
-  const maxSeats = event.seats_available;
+  const maxSeats = event.is_sold_out ? 0 : event.seats_available;
   const parsedNum = Number(rawQty);
   const isValidInt = Number.isInteger(parsedNum) && rawQty.trim() !== "";
   const effectiveQty = isValidInt && parsedNum >= 1 ? Math.min(parsedNum, Math.max(1, maxSeats)) : 1;
