@@ -1,0 +1,51 @@
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+import type { EventRead } from "@/lib/api";
+import { EventPoster } from "./EventPoster";
+
+function makeEvent(overrides: Partial<EventRead> = {}): EventRead {
+  return {
+    id: 7,
+    code: "PLAY-007",
+    name: "The Long Night",
+    venue: "Prithvi Theatre",
+    category: "theatre",
+    starts_at: "2027-01-12T19:30:00Z",
+    ticket_price: "1200.00",
+    total_seats: 100,
+    seats_available: 12,
+    created_at: "2026-12-01T00:00:00Z",
+    is_sold_out: false,
+    has_started: false,
+    ...overrides,
+  };
+}
+
+function renderPoster(event: EventRead) {
+  return render(
+    <MemoryRouter>
+      <EventPoster event={event} now={new Date("2026-12-12T12:00:00Z")} onBook={() => undefined} />
+    </MemoryRouter>,
+  );
+}
+
+describe("EventPoster Billposter treatment", () => {
+  it("uses a stronger desktop overlap and deterministic tilt", () => {
+    renderPoster(makeEvent());
+    const poster = screen.getByRole("article");
+
+    expect(poster).toHaveClass("deckle-edge");
+    expect(poster).toHaveClass("lg:-m-2");
+    expect(Math.abs(Number(poster.getAttribute("data-tilt")))).toBeGreaterThan(1.5);
+  });
+
+  it("makes started events visibly bleached while retaining a doors-closed stamp", () => {
+    renderPoster(makeEvent({ has_started: true, starts_at: "2026-12-11T19:30:00Z" }));
+    const poster = screen.getByRole("article");
+
+    expect(poster).toHaveAttribute("data-event-state", "started");
+    expect(poster).toHaveClass("poster-bleached");
+    expect(screen.getByText("DOORS CLOSED")).toBeVisible();
+  });
+});
