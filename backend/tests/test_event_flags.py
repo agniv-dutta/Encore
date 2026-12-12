@@ -4,9 +4,10 @@ from decimal import Decimal
 
 from freezegun import freeze_time
 
+from app.core.config import get_settings
 from app.models import Category, Event
 from app.schemas.event import EventRead
-from tests.helpers import create_event
+from tests.helpers import auth_headers, create_event, login_user, register_user
 
 FROZEN_NOW = "2026-05-01 12:00:00"
 
@@ -51,11 +52,21 @@ def test_event_read_marks_a_started_event():
 
 
 @freeze_time(FROZEN_NOW)
-def test_list_and_search_responses_expose_availability_flags(client, admin_headers, user_headers):
+def test_list_and_search_responses_expose_availability_flags(client):
+    # Tokens carry iat/exp, so mint both inside the frozen window.
+    admin_email = get_settings().admin_email
+    register_user(client, admin_email, full_name="Admin")
+    admin_headers = auth_headers(login_user(client, admin_email))
+
+    user_email = "flag.reader@example.com"
+    register_user(client, user_email)
+    user_headers = auth_headers(login_user(client, user_email))
+
     create_event(
         client,
         admin_headers,
         code="EVT-FLAGS",
+        name="Flag Test",
         starts_at=(datetime.now(UTC) + timedelta(days=1)).isoformat(),
         total_seats=2,
     )
@@ -73,7 +84,7 @@ def test_list_and_search_responses_expose_availability_flags(client, admin_heade
     assert sold_out["has_started"] is False
 
     search = client.get(
-        "/api/events/search", params={"q": "EVT-FLAGS"}, headers=user_headers
+        "/api/events/search", params={"q": "Flag"}, headers=user_headers
     ).json()
     assert search[0]["is_sold_out"] is True
 

@@ -3,7 +3,14 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 from app.core.time import utcnow
 from app.models import Category
@@ -77,6 +84,18 @@ class EventRead(BaseModel):
     total_seats: int
     seats_available: int
     created_at: datetime
+
+    @computed_field
+    @property
+    def is_sold_out(self) -> bool:
+        """Server-owned inventory state, independent of the client's clock."""
+        return self.seats_available <= 0
+
+    @computed_field
+    @property
+    def has_started(self) -> bool:
+        """Server-owned time state so clock skew cannot re-open the doors."""
+        return _as_utc(self.starts_at) <= utcnow()
 
 
 class EventList(BaseModel):
