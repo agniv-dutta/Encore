@@ -87,7 +87,7 @@ export function EventPoster({
 
         <h3 className="overprint-title mt-3 font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-tight">
           <Link
-            to={`/wall?q=${encodeURIComponent(event.code)}`}
+            to={`/wall?q=${encodeURIComponent(event.name)}`}
             className="focus-ring inline-block hover:underline"
           >
             {event.name}

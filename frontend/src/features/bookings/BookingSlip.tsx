@@ -149,7 +149,7 @@ export function BookingSlip({ event, onClose }: BookingSlipProps) {
               </Button>
             </div>
             {qtyError ? (
-              <p role="alert" className="font-mono text-xs font-semibold text-vermilion">
+              <p role="alert" className="font-mono text-xs font-semibold text-vermilion-deep">
                 {qtyError}
               </p>
             ) : null}

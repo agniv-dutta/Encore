@@ -6,7 +6,7 @@ export function NotFoundPage() {
       aria-labelledby="not-found-heading"
       className="mx-auto max-w-xl border-2 border-ink bg-paper-deep p-8"
     >
-      <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion">
+      <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion-deep">
         404 — Blank Wall
       </p>
       <h2 id="not-found-heading" className="mt-2 font-display text-5xl uppercase tracking-tight">

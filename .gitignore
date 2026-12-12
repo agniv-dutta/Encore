@@ -9,6 +9,8 @@ htmlcov/
 node_modules/
 dist/
 frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
 .idea/
 .vscode/
 .DS_Store

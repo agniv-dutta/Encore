@@ -11,7 +11,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   ink: "bg-ink text-paper border-2 border-ink hover:bg-ink/90",
-  vermilion: "bg-vermilion text-ink border-2 border-ink hover:brightness-95",
+  vermilion: "bg-vermilion text-ink border-2 border-ink hover:brightness-105",
   ghost: "bg-transparent text-ink border-2 border-ink hover:bg-paper-deep",
 };
 

@@ -2,7 +2,8 @@
   --paper: #ede4cf;
   --paper-deep: #ddd1b5;
   --ink: #17140f;
-  --vermilion: #e4432d;
+  --vermilion: #e64932;
+  --vermilion-deep: #a82617;
   --pine: #1e4b3b;
   --mustard: #f0b21a;
   --pink: #f08cb4;
@@ -14,6 +15,7 @@
   --color-paper-deep: var(--paper-deep);
   --color-ink: var(--ink);
   --color-vermilion: var(--vermilion);
+  --color-vermilion-deep: var(--vermilion-deep);
   --color-pine: var(--pine);
   --color-mustard: var(--mustard);
   --color-pink: var(--pink);

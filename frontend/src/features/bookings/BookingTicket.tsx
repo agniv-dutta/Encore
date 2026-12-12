@@ -25,7 +25,7 @@ export function BookingTicket({ booking, isCancelling, onCancel }: BookingTicket
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-vermilion">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-vermilion-deep">
               {code} · {booking.status}
             </p>
             <h3 className="mt-1 font-display text-3xl uppercase leading-none tracking-tight">

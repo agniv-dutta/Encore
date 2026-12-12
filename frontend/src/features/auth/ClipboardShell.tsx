@@ -30,7 +30,7 @@ export function ClipboardShell({
         </div>
 
         <header className="border-b-2 border-dashed border-ink pb-4">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion-deep">
             {kicker}
           </p>
           <h2 className="mt-1 font-display text-5xl uppercase tracking-tight">{title}</h2>

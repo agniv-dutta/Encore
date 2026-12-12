@@ -39,7 +39,7 @@ export function LockedLandingPage() {
         aria-labelledby="locked-wall-heading"
         className="relative z-10 mx-auto -mt-28 max-w-xl border-4 border-ink bg-paper-deep p-6 shadow-[6px_6px_0_var(--ink)] sm:-mt-32 sm:p-8"
       >
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion">
+        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion-deep">
           Box Office — Papered Over
         </p>
         <h2 id="locked-wall-heading" className="mt-2 font-display text-5xl uppercase tracking-tight">

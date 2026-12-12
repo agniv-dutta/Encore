@@ -18,13 +18,16 @@ from decimal import Decimal
 from sqlalchemy import delete
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.database import Base, make_engine
-from app.core.security import hash_password, verify_password
-from app.core.time import utcnow
-from app.models import Booking, Category, Event, Role, User
-from app.repositories.booking_repository import BookingRepository
-from app.repositories.event_repository import EventRepository
-from app.repositories.user_repository import UserRepository
+# Seeding does not touch auth, so standalone runs should not require a .env.
+os.environ.setdefault("JWT_SECRET", "e2e-seed-placeholder-secret-at-least-32")
+
+from app.core.database import Base, make_engine  # noqa: E402
+from app.core.security import hash_password, verify_password  # noqa: E402
+from app.core.time import utcnow  # noqa: E402
+from app.models import Booking, Category, Event, Role, User  # noqa: E402
+from app.repositories.booking_repository import BookingRepository  # noqa: E402
+from app.repositories.event_repository import EventRepository  # noqa: E402
+from app.repositories.user_repository import UserRepository  # noqa: E402
 
 DEFAULT_ADMIN_EMAIL = "e2e-admin@encore.dev"
 DEFAULT_ADMIN_PASSWORD = "e2e-admin-pass"

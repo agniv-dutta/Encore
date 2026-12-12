@@ -49,7 +49,7 @@ export function StubDrawerPage() {
   return (
     <section aria-label="Stub Drawer" className="space-y-6">
       <header className="border-b-2 border-ink pb-3">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion">
+        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion-deep">
           Your Tickets
         </p>
         <h2 className="font-display text-5xl uppercase tracking-tight">Stub Drawer</h2>

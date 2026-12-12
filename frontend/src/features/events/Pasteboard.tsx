@@ -183,7 +183,7 @@ function PasteboardControls({
             </Field>
           </div>
           {dateError ? (
-            <p role="alert" className="font-mono text-xs font-semibold text-vermilion">
+            <p role="alert" className="font-mono text-xs font-semibold text-vermilion-deep">
               {dateError}
             </p>
           ) : null}
@@ -242,7 +242,7 @@ function PasteboardControls({
           </div>
 
           {priceError ? (
-            <p role="alert" className="font-mono text-xs font-semibold text-vermilion">
+            <p role="alert" className="font-mono text-xs font-semibold text-vermilion-deep">
               {priceError}
             </p>
           ) : null}

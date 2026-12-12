@@ -40,7 +40,7 @@ export function WallPage() {
     <section aria-label="The Wall" aria-busy={isLoading ? "true" : "false"} className="space-y-6">
       <header className="flex flex-wrap items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion-deep">
             Street Posting
           </p>
           <h2 className="font-display text-5xl uppercase tracking-tight">The Wall</h2>
