@@ -8,4 +8,7 @@ export const authApi = {
   login(payload: LoginRequest): Promise<TokenResponse> {
     return request<TokenResponse>("/api/auth/login", { method: "POST", body: payload });
   },
+  me(): Promise<UserRead> {
+    return request<UserRead>("/api/auth/me");
+  },
 };

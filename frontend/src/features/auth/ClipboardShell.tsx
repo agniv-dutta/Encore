@@ -5,6 +5,7 @@ export interface ClipboardShellProps {
   title: string;
   subtitle: string;
   formError?: string | null;
+  notice?: string | null;
   children: ReactNode;
   footer?: ReactNode;
 }
@@ -14,6 +15,7 @@ export function ClipboardShell({
   title,
   subtitle,
   formError,
+  notice,
   children,
   footer,
 }: ClipboardShellProps) {
@@ -41,6 +43,15 @@ export function ClipboardShell({
             className="mt-4 border-2 border-ink bg-vermilion/20 px-4 py-3 font-mono text-xs font-semibold text-ink"
           >
             {formError}
+          </div>
+        ) : null}
+
+        {notice ? (
+          <div
+            role="status"
+            className="mt-4 border-2 border-ink bg-mustard px-4 py-3 font-mono text-xs font-semibold text-ink"
+          >
+            {notice}
           </div>
         ) : null}
 

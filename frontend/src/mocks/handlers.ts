@@ -100,6 +100,23 @@ export const handlers: HttpHandler[] = [
     });
   }),
 
+  http.get("*/api/auth/me", ({ request }) => {
+    const header = request.headers.get("Authorization") ?? "";
+    const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+    const payload = token.split(".")[1];
+    if (!payload) {
+      return HttpResponse.json({ detail: "Not authenticated" }, { status: 401 });
+    }
+    const claims = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+    return HttpResponse.json({
+      id: Number(claims.sub ?? 1),
+      email: "reader@example.com",
+      full_name: "Reader",
+      role: claims.role === "admin" ? "admin" : "user",
+      created_at: new Date().toISOString(),
+    });
+  }),
+
   http.get("*/api/events", ({ request }) => {
     const url = new URL(request.url);
     const page = Number(url.searchParams.get("page") ?? "1");

@@ -26,7 +26,7 @@ interface RedirectLocationState {
 }
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, sessionNotice } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [formError, setFormError] = useState<string | null>(null);
@@ -70,6 +70,7 @@ export function LoginPage() {
       title="Back again?"
       subtitle="Step up to the window with your details."
       formError={formError}
+      notice={sessionNotice}
       footer={
         <p className="font-mono text-xs">
           Not on the clipboard yet?{" "}

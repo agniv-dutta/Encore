@@ -12,7 +12,7 @@ import { RegisterPage } from "./features/auth/RegisterPage";
 import { StubDrawerPage } from "./features/bookings/StubDrawerPage";
 import { LockedLandingPage } from "./features/events/LockedLandingPage";
 import { WallPage } from "./features/events/WallPage";
-import { registerUnauthorizedHandler } from "./lib/api";
+import { ApiError, authApi, registerUnauthorizedHandler } from "./lib/api";
 
 const StageDoorPage = lazy(() =>
   import("./features/admin/StageDoorPage").then((m) => ({ default: m.StageDoorPage })),
@@ -26,19 +26,47 @@ function HomeGate() {
   return <LockedLandingPage />;
 }
 
+function AuthSync() {
+  const { token, syncUser, expireSession } = useAuth();
+
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
+    let active = true;
+    authApi
+      .me()
+      .then((me) => {
+        if (active) {
+          syncUser({ id: String(me.id), role: me.role });
+        }
+      })
+      .catch((err: unknown) => {
+        if (active && err instanceof ApiError && err.status === 401) {
+          expireSession();
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [token, syncUser, expireSession]);
+
+  return null;
+}
+
 function UnauthorizedSync() {
-  const { logout } = useAuth();
+  const { expireSession } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   useEffect(() => {
     registerUnauthorizedHandler(() => {
-      logout();
+      expireSession();
       queryClient.clear();
       void navigate("/login", { replace: true });
     });
     return () => registerUnauthorizedHandler(null);
-  }, [logout, queryClient, navigate]);
+  }, [expireSession, queryClient, navigate]);
 
   return null;
 }
@@ -58,6 +86,7 @@ export function AppRoutes() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <AuthSync />
         <UnauthorizedSync />
         <AppShell>
           <Routes>
