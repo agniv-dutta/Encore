@@ -41,5 +41,16 @@ services:
     ports:
       - "8000:8000"
 
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+
 volumes:
   postgres-data:
