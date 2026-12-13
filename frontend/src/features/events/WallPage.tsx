@@ -132,7 +132,7 @@ export function WallPage() {
         )
       ) : (
         <>
-          <div className="grid grid-flow-dense grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-4">
+          <div className="grid grid-flow-dense grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-4">
             {items.map((event, idx) => (
               <EventPoster
                 key={event.id}

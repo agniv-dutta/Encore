@@ -50,8 +50,8 @@ export function EventPoster({
       data-event-state={started ? "started" : soldOut ? "sold-out" : "available"}
       data-tilt={String(tilt)}
       style={style}
-      className={`poster-tilt deckle-edge relative flex flex-col justify-between border-2 border-ink bg-paper-deep p-5 shadow-[4px_4px_0_var(--ink)] lg:-m-3 ${
-        featured ? "lg:col-span-2" : ""
+      className={`poster-tilt deckle-edge relative flex min-h-[22rem] flex-col border-2 border-ink bg-paper-deep p-5 shadow-[4px_4px_0_var(--ink)] lg:-m-3 ${
+        featured ? "lg:col-span-2 lg:min-h-[24rem]" : ""
       } ${started ? "poster-bleached" : ""}`.trim()}
     >
       {started ? (
@@ -64,7 +64,7 @@ export function EventPoster({
         </div>
       ) : null}
 
-      <div>
+      <div className="flex-1 pb-5">
         <div
           className={`halftone-band -mx-5 -mt-5 mb-4 flex items-center justify-between border-b-2 border-ink px-5 py-2 ${BAND_ACCENT[event.category]}`}
         >
@@ -91,15 +91,18 @@ export function EventPoster({
         <h3 className="overprint-title mt-3 font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-tight">
           <Link
             to={`/wall?q=${encodeURIComponent(event.name)}`}
-            className="focus-ring inline-block hover:underline"
+            title={event.name}
+            className="focus-ring line-clamp-3 inline-block [overflow-wrap:anywhere] hover:underline"
           >
             {event.name}
           </Link>
         </h3>
-        <p className="mt-1 font-serif text-lg italic">{event.venue}</p>
+        <p className="mt-1 line-clamp-2 font-serif text-lg italic [overflow-wrap:anywhere]">
+          {event.venue}
+        </p>
       </div>
 
-      <div className="mt-5 space-y-3 border-t-2 border-ink pt-3">
+      <div className="mt-auto space-y-3 border-t-2 border-ink pt-3">
         <div className="flex items-baseline justify-between gap-2">
           <span className="font-mono text-lg font-semibold">{formatPrice(event.ticket_price)}</span>
           <Countdown to={event.starts_at} now={now} prefix="Doors" />
