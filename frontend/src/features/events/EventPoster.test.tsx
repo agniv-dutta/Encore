@@ -57,4 +57,30 @@ describe("EventPoster Billposter treatment", () => {
     expect(screen.getByText("SOLD OUT")).toBeVisible();
     expect(screen.getByRole("button", { name: /book/i })).toBeDisabled();
   });
+
+  it("clamps long titles and venues while keeping the full text available", () => {
+    const longName =
+      "An Uncommonly Long Evening of Songs, Stories, Sea Air, Small Miracles and Many Other Things";
+    const longVenue =
+      "The Grand Ballroom at the Historic Harbour View Hotel and Cultural Centre, overlooking the promenade";
+
+    renderPoster(makeEvent({ name: longName, venue: longVenue }));
+
+    const link = screen.getByRole("link", { name: longName });
+    const venue = screen.getByText(longVenue);
+
+    expect(link).toHaveAttribute("title", longName);
+    expect(link).toHaveClass("line-clamp-3");
+    expect(venue).toHaveClass("line-clamp-2");
+    expect(link.textContent).toBe(longName);
+  });
+
+  it("always renders the price, seat strip and booking control together", () => {
+    renderPoster(makeEvent());
+
+    const poster = screen.getByRole("article");
+    expect(poster).toHaveTextContent("₹1,200.00");
+    expect(poster).toContainElement(screen.getByRole("img", { name: / seats left/ }));
+    expect(screen.getByRole("button", { name: "Book" })).toBeVisible();
+  });
 });
