@@ -55,12 +55,20 @@ export function EventPoster({
       } ${started ? "poster-bleached" : ""}`.trim()}
     >
       {started ? (
-        <div className="pointer-events-none absolute top-14 right-4 z-10">
-          <Stamp text="DOORS CLOSED" tone="ink" tilt={-8} />
+        <div
+          data-stamp-placement="center"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-6"
+        >
+          <Stamp text="DOORS CLOSED" tone="ink" size="lg" tilt={-8} />
         </div>
       ) : soldOut ? (
-        <div className="pointer-events-none absolute top-14 right-4 z-10">
-          <Stamp text="SOLD OUT" tone="vermilion" slam tilt={-12} />
+        <div
+          data-stamp-placement="center"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-6"
+        >
+          <Stamp text="SOLD OUT" tone="vermilion" size="lg" slam tilt={-12} />
         </div>
       ) : null}
 
@@ -76,7 +84,7 @@ export function EventPoster({
           </span>
         </div>
 
-        <div className="flex items-start justify-between gap-4 border-b-2 border-dashed border-ink pb-3">
+        <div className="relative z-20 flex items-start justify-between gap-4 border-b-2 border-dashed border-ink pb-3">
           <div className="flex items-baseline gap-2">
             <span className="font-display text-6xl font-extrabold leading-none">
               {format(startsAt, "dd")}
@@ -102,7 +110,7 @@ export function EventPoster({
         </p>
       </div>
 
-      <div className="mt-auto space-y-3 border-t-2 border-ink pt-3">
+      <div className="relative z-20 mt-auto space-y-3 border-t-2 border-ink pt-3">
         <div className="flex items-baseline justify-between gap-2">
           <span className="font-mono text-lg font-semibold">{formatPrice(event.ticket_price)}</span>
           <Countdown to={event.starts_at} now={now} prefix="Doors" />
@@ -117,7 +125,7 @@ export function EventPoster({
               onClick={() => onBook(event)}
               className="w-full"
             >
-              Book
+              {disabledReason ?? "Book"}
             </Button>
             {disabledReason ? (
               <p id={reasonId} className="sr-only">

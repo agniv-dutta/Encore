@@ -56,8 +56,7 @@
 }
 
 .poster-bleached {
-  filter: grayscale(0.78);
-  opacity: 0.86;
+  filter: saturate(0.35);
 }
 
 .perforation-line {

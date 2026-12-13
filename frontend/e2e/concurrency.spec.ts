@@ -81,7 +81,7 @@ test("two patrons racing for the last two seats: one wins and seats never go neg
     await pageA.reload();
     const soldOut = poster(pageA, "Last Two Seats");
     await expect(soldOut.getByRole("img", { name: "Sold out" })).toBeVisible();
-    await expect(soldOut.getByRole("button", { name: "Book" })).toBeDisabled();
+    await expect(soldOut.getByRole("button", { name: "Sold out" })).toBeDisabled();
     expect(event?.seats_available).toBeGreaterThanOrEqual(0);
   } finally {
     await contextA.close();
