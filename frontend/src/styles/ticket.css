@@ -3,6 +3,30 @@
   background: var(--paper-deep);
 }
 
+.booking-slip {
+  position: relative;
+}
+
+.booking-slip::before,
+.booking-slip::after {
+  content: "";
+  position: absolute;
+  top: 45%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 9999px;
+  background: var(--paper);
+}
+
+.booking-slip::before {
+  left: -9px;
+}
+
+.booking-slip::after {
+  right: -9px;
+}
+
 .ticket-void-half {
   filter: grayscale(1);
   opacity: 0.88;

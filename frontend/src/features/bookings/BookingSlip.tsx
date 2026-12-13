@@ -1,6 +1,9 @@
+import { format } from "date-fns";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/Button";
 import { Dialog } from "@/components/Dialog";
+import { SeatStrip } from "@/components/SeatStrip";
 import { ApiError, type BookingRead, type EventRead } from "@/lib/api";
 import { formatPrice, multiplyMinorUnits, parsePrice } from "@/lib/format";
 import { useBookTickets } from "./useBookTickets";
@@ -17,6 +20,7 @@ export function BookingSlip({ event, onClose }: BookingSlipProps) {
   const [printed, setPrinted] = useState<BookingRead | null>(null);
   const qtyInputId = useId();
   const mutation = useBookTickets();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     setRawQty("1");
@@ -29,12 +33,15 @@ export function BookingSlip({ event, onClose }: BookingSlipProps) {
     return null;
   }
 
-  const maxSeats = event.is_sold_out ? 0 : event.seats_available;
+  const maxSeats = event.is_sold_out
+    ? 0
+    : Math.max(0, Math.min(event.seats_available, event.total_seats));
   const parsedNum = Number(rawQty);
   const isValidInt = Number.isInteger(parsedNum) && rawQty.trim() !== "";
   const effectiveQty = isValidInt && parsedNum >= 1 ? Math.min(parsedNum, Math.max(1, maxSeats)) : 1;
   const unitMinor = parsePrice(event.ticket_price);
   const totalFormatted = formatPrice(multiplyMinorUnits(unitMinor, effectiveQty));
+  const rangeLabel = `1 to ${maxSeats} ${maxSeats === 1 ? "ticket" : "tickets"}`;
 
   function updateQty(nextRaw: string) {
     setRawQty(nextRaw);
@@ -70,7 +77,8 @@ export function BookingSlip({ event, onClose }: BookingSlipProps) {
           return;
         }
         if (err.status === 400 || err.status === 409 || err.status === 422) {
-          setServerError(`Sorry, only ${event.seats_available} left`);
+          setServerError(err.message);
+          void queryClient.invalidateQueries({ queryKey: ["events"] });
           return;
         }
         setServerError(err.message);
@@ -87,7 +95,7 @@ export function BookingSlip({ event, onClose }: BookingSlipProps) {
           <div className="h-3 w-full border-y-2 border-ink bg-ink" aria-hidden="true" />
           <div className="animate-ticket-print border-2 border-ink bg-paper-deep p-5 shadow-[4px_4px_0_var(--ink)]">
             <p className="font-mono text-xs font-semibold uppercase tracking-widest text-pine">
-              Printed Stub — #{printed.id}
+              Printed Stub {"\u00b7"} #ENC-{String(printed.id).padStart(4, "0")}
             </p>
             <h4 className="mt-1 font-display text-3xl uppercase">{event.name}</h4>
             <p className="font-serif text-base italic">{event.venue}</p>
@@ -104,13 +112,23 @@ export function BookingSlip({ event, onClose }: BookingSlipProps) {
           </Button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="booking-slip space-y-4 border-2 border-ink bg-paper-deep p-4">
           <div className="border-b-2 border-dashed border-ink pb-3">
             <p className="font-display text-3xl uppercase">{event.name}</p>
             <p className="font-serif text-base italic">{event.venue}</p>
-            <p className="mt-1 font-mono text-xs uppercase">
-              {formatPrice(event.ticket_price)} each · {maxSeats} left
+            <p className="mt-1 font-mono text-xs uppercase tracking-wide">
+              {format(new Date(event.starts_at), "EEE dd MMM yyyy \u00b7 HH:mm")}
             </p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase">
+              <span>{formatPrice(event.ticket_price)} each</span>
+              <span>{rangeLabel}</span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <SeatStrip total={event.total_seats} available={maxSeats} />
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider">
+                {maxSeats} left
+              </span>
+            </div>
           </div>
 
           <div className="space-y-1.5">

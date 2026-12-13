@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button } from "@/components/Button";
 import { BookingSlip } from "@/features/bookings/BookingSlip";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import type { EventRead } from "@/lib/api";
 import { EventPoster } from "./EventPoster";
 import { Pasteboard } from "./Pasteboard";
 import { DEFAULT_PRICE_BOUNDS } from "./priceBounds";
@@ -11,7 +10,7 @@ import { useEventSearch, useEventsList } from "./useEvents";
 
 export function WallPage() {
   useDocumentTitle("The Wall \u00b7 Encore");
-  const [selectedEvent, setSelectedEvent] = useState<EventRead | null>(null);
+  const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const {
     filters,
     priceError,
@@ -34,6 +33,7 @@ export function WallPage() {
   const items = hasActiveFilters
     ? (searchQuery.data?.pages.flatMap((page) => page.items) ?? [])
     : (listQuery.data?.pages.flatMap((page) => page.items) ?? []);
+  const selectedEvent = items.find((event) => event.id === selectedEventId) ?? null;
   const total = hasActiveFilters
     ? (searchQuery.data?.pages[0]?.total ?? 0)
     : (listQuery.data?.pages[0]?.total ?? 0);
@@ -139,7 +139,7 @@ export function WallPage() {
                 event={event}
                 featured={idx === 0}
                 now={now}
-                onBook={setSelectedEvent}
+                onBook={(event) => setSelectedEventId(event.id)}
               />
             ))}
           </div>
@@ -163,7 +163,7 @@ export function WallPage() {
         </>
       )}
 
-      <BookingSlip event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+      <BookingSlip event={selectedEvent} onClose={() => setSelectedEventId(null)} />
     </section>
   );
 }
