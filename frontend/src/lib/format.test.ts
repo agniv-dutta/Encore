@@ -17,9 +17,16 @@ describe("money helpers", () => {
   });
 
   it("formats minor units or decimal strings with currency symbol", () => {
-    expect(formatPrice(149900)).toBe("₹1,499.00");
-    expect(formatPrice("1499.00")).toBe("₹1,499.00");
+    expect(formatPrice(149900)).toBe("₹1,499");
+    expect(formatPrice("1499.00")).toBe("₹1,499");
     expect(formatPrice(5997)).toBe("₹59.97");
-    expect(formatPrice(0)).toBe("₹0.00");
+    expect(formatPrice(0)).toBe("Free");
+    expect(formatPrice("0.00")).toBe("Free");
+  });
+
+  it("drops whole-rupee decimals but keeps paise when present", () => {
+    expect(formatPrice("850.00")).toBe("₹850");
+    expect(formatPrice("850.50")).toBe("₹850.50");
+    expect(formatPrice(1500000)).toBe("₹15,000");
   });
 });

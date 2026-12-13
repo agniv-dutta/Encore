@@ -103,6 +103,16 @@ describe("EventPoster Billposter treatment", () => {
     expect(link.textContent).toBe(longName);
   });
 
+  it("shows the remaining seat count and flags the last seats", () => {
+    const { unmount } = renderPoster(makeEvent({ total_seats: 100, seats_available: 12 }));
+    expect(screen.getByText("12 left")).toBeVisible();
+    expect(screen.getByRole("img", { name: "12 of 100 seats left" })).toBeVisible();
+    unmount();
+
+    renderPoster(makeEvent({ total_seats: 100, seats_available: 8 }));
+    expect(screen.getByText("Last 8 seats")).toBeVisible();
+  });
+
   it("always renders the price, seat strip and booking control together", () => {
     renderPoster(makeEvent());
 
