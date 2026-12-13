@@ -52,7 +52,7 @@ export function WallPage() {
   const countLabel = total === 1 ? "1 bill on the wall" : `${total} bills on the wall`;
 
   return (
-    <section aria-label="The Wall" aria-busy={isLoading ? "true" : "false"} className="space-y-6">
+    <section aria-label="The Wall" aria-busy={isLoading ? "true" : "false"} className="space-y-8">
       <header className="flex flex-wrap items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
         <div>
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-vermilion-deep">
@@ -132,7 +132,7 @@ export function WallPage() {
         )
       ) : (
         <>
-          <div className="grid grid-flow-dense grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-4">
+          <div className="grid grid-flow-dense grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-2">
             {items.map((event, idx) => (
               <EventPoster
                 key={event.id}

@@ -50,7 +50,7 @@ export function EventPoster({
       data-event-state={started ? "started" : soldOut ? "sold-out" : "available"}
       data-tilt={String(tilt)}
       style={style}
-      className={`poster-tilt deckle-edge relative flex min-h-[22rem] flex-col border-2 border-ink bg-paper-deep p-5 shadow-[4px_4px_0_var(--ink)] lg:-m-3 ${
+      className={`poster-tilt deckle-edge relative z-0 flex min-h-[22rem] flex-col border-2 border-ink bg-paper-deep p-5 shadow-[4px_4px_0_var(--ink)] hover:z-10 focus-within:z-10 lg:-m-2 ${
         featured ? "lg:col-span-2 lg:min-h-[24rem]" : ""
       } ${started ? "poster-bleached" : ""}`.trim()}
     >

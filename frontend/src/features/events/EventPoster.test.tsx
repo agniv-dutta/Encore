@@ -36,7 +36,8 @@ describe("EventPoster Billposter treatment", () => {
     const poster = screen.getByRole("article");
 
     expect(poster).toHaveClass("deckle-edge");
-    expect(poster).toHaveClass("lg:-m-3");
+    expect(poster).toHaveClass("lg:-m-2");
+    expect(poster).toHaveClass("hover:z-10");
     expect(Math.abs(Number(poster.getAttribute("data-tilt")))).toBeGreaterThan(1.5);
   });
 
