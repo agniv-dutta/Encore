@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse, delay } from "msw";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -138,10 +138,10 @@ describe("BookingSlip flow", () => {
     const dialog = screen.getByRole("dialog", { name: /booking slip/i });
     expect(dialog).toHaveTextContent(format(new Date(event.starts_at), "EEE dd MMM yyyy · HH:mm"));
     expect(dialog).toHaveTextContent("The Foundry");
-    expect(screen.getByRole("img", { name: "5 of 20 seats left" })).toBeVisible();
-    expect(screen.getByText("5 left")).toBeVisible();
-    expect(screen.getByText("1 to 5 tickets")).toBeVisible();
-    expect(screen.getByText("₹1,499 each")).toBeVisible();
+    expect(within(dialog).getByRole("img", { name: "5 of 20 seats left" })).toBeVisible();
+    expect(within(dialog).getByText("5 left")).toBeVisible();
+    expect(within(dialog).getByText("1 to 5 tickets")).toBeVisible();
+    expect(within(dialog).getByText("₹1,499 each")).toBeVisible();
   });
 
   it("prints ticket on Confirm, shows Printing… while pending, and updates SeatStrip", async () => {
@@ -280,9 +280,10 @@ describe("BookingSlip flow", () => {
     await user.click(screen.getByRole("button", { name: /confirm booking/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Only 2 tickets left");
-    expect(await screen.findByText("2 left")).toBeVisible();
-    expect(screen.getByRole("img", { name: "2 of 20 seats left" })).toBeVisible();
-    expect(screen.getByText("1 to 2 tickets")).toBeVisible();
-    expect(screen.getByLabelText(/^tickets$/i)).toHaveAttribute("max", "2");
+    const dialog = screen.getByRole("dialog", { name: /booking slip/i });
+    expect(await within(dialog).findByText("2 left")).toBeVisible();
+    expect(within(dialog).getByRole("img", { name: "2 of 20 seats left" })).toBeVisible();
+    expect(within(dialog).getByText("1 to 2 tickets")).toBeVisible();
+    expect(within(dialog).getByLabelText(/^tickets$/i)).toHaveAttribute("max", "2");
   });
 });
