@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { format } from "date-fns";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse, delay } from "msw";
@@ -122,6 +123,27 @@ describe("BookingSlip flow", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/only 3/i);
   });
 
+  it("shows the local show date and time, venue, seat strip, range and price each", async () => {
+    const user = userEvent.setup();
+    const event = makeEvent({ seats_available: 5, total_seats: 20 });
+    server.use(
+      http.get("*/api/events", () =>
+        HttpResponse.json({ items: [event], total: 1, page: 1, page_size: 10 }),
+      ),
+    );
+
+    renderWall();
+    await user.click(await screen.findByRole("button", { name: /^book$/i }));
+
+    const dialog = screen.getByRole("dialog", { name: /booking slip/i });
+    expect(dialog).toHaveTextContent(format(new Date(event.starts_at), "EEE dd MMM yyyy · HH:mm"));
+    expect(dialog).toHaveTextContent("The Foundry");
+    expect(screen.getByRole("img", { name: "5 of 20 seats left" })).toBeVisible();
+    expect(screen.getByText("5 left")).toBeVisible();
+    expect(screen.getByText("1 to 5 tickets")).toBeVisible();
+    expect(screen.getByText("₹1,499 each")).toBeVisible();
+  });
+
   it("prints ticket on Confirm, shows Printing… while pending, and updates SeatStrip", async () => {
     const user = userEvent.setup();
     let seats = 5;
@@ -161,9 +183,10 @@ describe("BookingSlip flow", () => {
     expect(screen.getByRole("button", { name: /printing…/i })).toBeDisabled();
 
     await waitFor(() => {
-      expect(screen.getByText(/#555/)).toBeInTheDocument();
+      expect(screen.getByText(/#ENC-0555/)).toBeInTheDocument();
     });
     expect(screen.getByText(/2 tickets/i)).toBeInTheDocument();
+    expect(screen.getByText("₹2,998")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "3 of 20 seats left" })).toBeInTheDocument();
   });
 
@@ -217,7 +240,7 @@ describe("BookingSlip flow", () => {
     await user.click(screen.getByRole("button", { name: /confirm booking/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent(/sorry, only/i);
+      expect(screen.getByRole("alert")).toHaveTextContent(/not enough seats available/i);
     });
 
     server.use(
@@ -230,5 +253,36 @@ describe("BookingSlip flow", () => {
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent(/that show's been taken down/i);
     });
+  });
+
+  it("shows the server seat message and refreshes the maximum after a conflict", async () => {
+    const user = userEvent.setup();
+    let seats = 5;
+    server.use(
+      http.get("*/api/events", () =>
+        HttpResponse.json({
+          items: [makeEvent({ seats_available: seats, total_seats: 20 })],
+          total: 1,
+          page: 1,
+          page_size: 10,
+        }),
+      ),
+      http.post("*/api/events/1/book", () => {
+        seats = 2;
+        return HttpResponse.json({ detail: "Only 2 tickets left" }, { status: 409 });
+      }),
+    );
+
+    renderWall();
+    await user.click(await screen.findByRole("button", { name: /^book$/i }));
+    await user.click(screen.getByRole("button", { name: /increase tickets/i }));
+    await user.click(screen.getByRole("button", { name: /increase tickets/i }));
+    await user.click(screen.getByRole("button", { name: /confirm booking/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Only 2 tickets left");
+    expect(await screen.findByText("2 left")).toBeVisible();
+    expect(screen.getByRole("img", { name: "2 of 20 seats left" })).toBeVisible();
+    expect(screen.getByText("1 to 2 tickets")).toBeVisible();
+    expect(screen.getByLabelText(/^tickets$/i)).toHaveAttribute("max", "2");
   });
 });
