@@ -175,7 +175,7 @@ export function StageDoorPage() {
           onSubmit={(e) => {
             void createForm.handleSubmit(onCreateSubmit)(e);
           }}
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid gap-4 [--field-error:var(--mustard)] sm:grid-cols-2 lg:grid-cols-4"
         >
           <Field label="Code" error={createForm.formState.errors.code?.message}>
             <input type="text" className={INPUT_CLASS} {...createForm.register("code")} />
