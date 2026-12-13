@@ -78,6 +78,7 @@ def test_get_my_bookings_returns_only_caller_bookings_newest_first_with_event_su
     assert all(booking["can_cancel"] is True for booking in bookings)
     assert bookings[0]["event"]["name"] == "Second Event"
     assert bookings[0]["event"]["venue"] == "Second Venue"
+    assert bookings[0]["event"]["category"] == "concert"
     assert datetime.fromisoformat(bookings[0]["event"]["starts_at"]).tzinfo is not None
     assert other_response.status_code == 200
     assert len(other_response.json()) == 1

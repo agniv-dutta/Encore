@@ -31,6 +31,7 @@ function makeBooking(overrides: Partial<BookingMeRead> = {}): BookingMeRead {
     event: {
       name: "Midnight Brass Quartet",
       venue: "The Foundry",
+      category: "concert",
       starts_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
     },
     can_cancel: true,
@@ -109,6 +110,7 @@ describe("StubDrawerPage", () => {
     expect(screen.getAllByText(/#ENC-0020/i)).toHaveLength(2);
     expect(screen.getAllByText("₹2,998")).toHaveLength(2);
     expect(screen.getAllByRole("button", { name: /tear up/i })).toHaveLength(2);
+    expect(screen.getByRole("tabpanel")).toHaveClass("lg:grid-cols-2");
 
     const pastTab = screen.getByRole("tab", { name: /past & void/i });
     await user.click(pastTab);
@@ -192,6 +194,24 @@ describe("StubDrawerPage", () => {
     await waitFor(() => {
       expect(cancelCalls).toBe(1);
     });
+  });
+
+  it("shows hold progress and resets it when released early", async () => {
+    server.use(http.get("*/api/bookings/me", () => HttpResponse.json([makeBooking({ id: 101 })])));
+
+    renderStubs();
+    const tearBtn = await screen.findByRole("button", { name: /tear up/i });
+
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    fireEvent.pointerDown(tearBtn);
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
+    expect(Number(tearBtn.getAttribute("data-hold-progress"))).toBeGreaterThan(0);
+
+    fireEvent.pointerUp(tearBtn);
+    expect(tearBtn).toHaveAttribute("data-hold-progress", "0");
+    vi.useRealTimers();
   });
 
   it("handles 409 already cancelled and 400 started-event errors", async () => {

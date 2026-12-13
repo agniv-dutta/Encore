@@ -15,6 +15,7 @@ function makeBooking(overrides: Partial<BookingMeRead> = {}): BookingMeRead {
     event: {
       name: "The Long Night",
       venue: "Prithvi Theatre",
+      category: "theatre",
       starts_at: "2027-01-12T19:30:00Z",
     },
     can_cancel: true,
@@ -32,6 +33,10 @@ describe("BookingTicket detachable stub", () => {
     expect(validTicket).toHaveAttribute("data-ticket-state", "valid");
     expect(validTicket.querySelector("[data-ticket-stub]")).toBeInTheDocument();
     expect(validTicket.querySelector("[data-ticket-perforation]")).toBeInTheDocument();
+    expect(validTicket.querySelector("[data-ticket-half]")).toHaveAttribute(
+      "data-ticket-state",
+      "valid",
+    );
 
     rerender(
       <BookingTicket
@@ -40,10 +45,31 @@ describe("BookingTicket detachable stub", () => {
         onCancel={onCancel}
       />,
     );
-    const voidTicket = screen.getByRole("article");
+    const voidTicket = screen.getByRole("article", { name: /cancelled/i });
     expect(voidTicket).toHaveAttribute("data-ticket-state", "void");
     expect(voidTicket).toHaveClass("ticket-torn");
     expect(voidTicket.querySelector("[data-ticket-stub]")).toHaveClass("ticket-stub-torn");
+    const halves = voidTicket.querySelectorAll("[data-ticket-half]");
+    expect(halves).toHaveLength(2);
+    halves.forEach((half) => {
+      expect(half).toHaveAttribute("data-ticket-state", "void");
+      expect(half).toHaveClass("ticket-void-half");
+    });
     expect(screen.getByText("VOID")).toBeVisible();
+    expect(screen.getByText("Cancelled")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /tear up/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /cancel booking/i })).not.toBeInTheDocument();
+  });
+
+  it("shows the booked date and time and the same category band as the Wall", () => {
+    render(<BookingTicket booking={makeBooking()} isCancelling={false} onCancel={async () => undefined} />);
+
+    expect(screen.getByText(/booked/i).parentElement).toHaveTextContent(
+      /10 Dec 2026 · \d{2}:\d{2}/,
+    );
+    const band = screen.getByRole("article").querySelector("[data-category-band]");
+    expect(band).toHaveAttribute("data-category", "theatre");
+    expect(band).toHaveClass("bg-pink", "text-ink");
+    expect(band).toHaveTextContent("Theatre");
   });
 });
