@@ -26,7 +26,7 @@ test("cancelling with a hold and with the keyboard restores seats and voids the 
   await page.mouse.up();
 
   await page.getByRole("tab", { name: /Past & void/ }).click();
-  await expect(seededStub.getByText("VOID")).toBeVisible();
+  await expect(seededStub.getByText("VOID", { exact: true })).toBeVisible();
   await expect(seededStub.getByText("Torn stub — voided")).toBeVisible();
   await expect(seededStub.getByRole("button", { name: "Cancel booking" })).toHaveCount(0);
 
@@ -46,9 +46,9 @@ test("cancelling with a hold and with the keyboard restores seats and voids the 
   const lateSet = poster(page, "Late Set Quartet");
   await lateSet.getByRole("button", { name: "Book" }).click();
   const dialog = bookingDialog(page);
-  await dialog.getByLabel("Tickets").fill("1");
+  await dialog.getByLabel("Tickets", { exact: true }).fill("1");
   await dialog.getByRole("button", { name: "Confirm booking" }).click();
-  await expect(dialog.getByText(/Printed Stub — #\d+/)).toBeVisible();
+  await expect(dialog.getByText(/Printed Stub \u00b7 #ENC-\d{4}/)).toBeVisible();
   await dialog.getByRole("button", { name: "Done" }).click();
 
   await page.getByRole("link", { name: "Stub Drawer" }).first().click();
@@ -58,7 +58,7 @@ test("cancelling with a hold and with the keyboard restores seats and voids the 
   await confirm.getByRole("button", { name: "Confirm cancel" }).click();
 
   await page.getByRole("tab", { name: /Past & void/ }).click();
-  await expect(lateStub.getByText("VOID")).toBeVisible();
+  await expect(lateStub.getByText("VOID", { exact: true })).toBeVisible();
 
   await page.goto("/wall");
   await expect(poster(page, "Late Set Quartet").getByRole("img", { name: "250 of 250 seats left" })).toBeVisible();

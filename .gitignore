@@ -14,3 +14,4 @@ frontend/test-results/
 .idea/
 .vscode/
 .DS_Store
+*.tsbuildinfo

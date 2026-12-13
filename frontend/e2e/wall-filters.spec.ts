@@ -24,6 +24,7 @@ test("filters write to the URL and survive a reload", async ({ page, request }) 
   await expect(page).toHaveURL(/category=concert/);
   await expect(page.getByText("3 bills on the wall")).toBeVisible();
 
+  await page.getByRole("button", { name: "More filters" }).click();
   await page.getByLabel("Max price").fill("30");
   await expect(page).toHaveURL(/max_price=30/);
   await expect(poster(page, "Brass at the Foundry")).toBeVisible();

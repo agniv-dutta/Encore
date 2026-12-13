@@ -46,8 +46,8 @@ test("two patrons racing for the last two seats: one wins and seats never go neg
       .poll(
         async () => {
           const printed =
-            (await dialogA.getByText(/Printed Stub — #\d+/).count()) +
-            (await dialogB.getByText(/Printed Stub — #\d+/).count());
+            (await dialogA.getByText(/Printed Stub \u00b7 #ENC-\d{4}/).count()) +
+            (await dialogB.getByText(/Printed Stub \u00b7 #ENC-\d{4}/).count());
           const rejected =
             (await dialogA.getByRole("alert").count()) +
             (await dialogB.getByRole("alert").count());
@@ -75,7 +75,10 @@ test("two patrons racing for the last two seats: one wins and seats never go neg
       `${API_URL}/api/events/search?q=Last%20Two%20Seats`,
       { headers: headersA },
     );
-    const [event] = (await search.json()) as Array<{ id: number; seats_available: number }>;
+    const searchBody = (await search.json()) as {
+      items: Array<{ id: number; seats_available: number }>;
+    };
+    const event = searchBody.items[0];
     expect(event?.seats_available).toBe(0);
 
     await pageA.reload();

@@ -20,7 +20,7 @@ test("booking two tickets prints a stub and lowers the seat strip", async ({ pag
   await expect(dialog.getByText("₹48", { exact: true })).toBeVisible();
 
   await dialog.getByRole("button", { name: "Confirm booking" }).click();
-  await expect(dialog.getByText(/Printed Stub — #\d+/)).toBeVisible();
+  await expect(dialog.getByText(/Printed Stub \u00b7 #ENC-\d{4}/)).toBeVisible();
   await expect(dialog.getByText("₹48", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Done" }).click();
 
@@ -34,7 +34,7 @@ test("booking two tickets prints a stub and lowers the seat strip", async ({ pag
 
   const stubs = page.getByRole("article").filter({ hasText: "Brass at the Foundry" });
   await expect(stubs).toHaveCount(2);
-  await expect(stubs.first().getByText("2 tickets")).toBeVisible();
-  await expect(stubs.first().getByText("₹48")).toBeVisible();
+  await expect(stubs.first()).toContainText("2 tickets");
+  await expect(stubs.first()).toContainText("₹48");
   await expectAccessible(page);
 });

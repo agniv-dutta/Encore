@@ -27,7 +27,10 @@ test("over-requesting seats is blocked in the slip and rejected by the API", asy
     headers,
   });
   expect(search.ok()).toBeTruthy();
-  const [event] = (await search.json()) as Array<{ id: number; seats_available: number }>;
+  const searchBody = (await search.json()) as {
+    items: Array<{ id: number; seats_available: number }>;
+  };
+  const event = searchBody.items[0];
   expect(event?.seats_available).toBe(2);
 
   const forced = await request.post(`${API_URL}/api/events/${event?.id}/book`, {
@@ -39,6 +42,6 @@ test("over-requesting seats is blocked in the slip and rejected by the API", asy
   const after = await request.get(`${API_URL}/api/events/search?q=Last%20Two%20Seats`, {
     headers,
   });
-  const [unchanged] = (await after.json()) as Array<{ seats_available: number }>;
-  expect(unchanged?.seats_available).toBe(2);
+  const afterBody = (await after.json()) as { items: Array<{ seats_available: number }> };
+  expect(afterBody.items[0]?.seats_available).toBe(2);
 });
