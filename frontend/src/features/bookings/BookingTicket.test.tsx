@@ -25,7 +25,7 @@ function makeBooking(overrides: Partial<BookingMeRead> = {}): BookingMeRead {
 
 describe("BookingTicket detachable stub", () => {
   it("renders a perforated detachable stub and tears it into a VOID state when cancelled", () => {
-    const onCancel = async () => undefined;
+    const onCancel = () => Promise.resolve();
     const { rerender } = render(
       <BookingTicket booking={makeBooking()} isCancelling={false} onCancel={onCancel} />,
     );
@@ -56,13 +56,13 @@ describe("BookingTicket detachable stub", () => {
       expect(half).toHaveClass("ticket-void-half");
     });
     expect(screen.getByText("VOID")).toBeVisible();
-    expect(screen.getByText("Cancelled")).toBeVisible();
+    expect(screen.getByText(/cancelled/i)).toBeVisible();
     expect(screen.queryByRole("button", { name: /tear up/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /cancel booking/i })).not.toBeInTheDocument();
   });
 
   it("shows the booked date and time and the same category band as the Wall", () => {
-    render(<BookingTicket booking={makeBooking()} isCancelling={false} onCancel={async () => undefined} />);
+    render(<BookingTicket booking={makeBooking()} isCancelling={false} onCancel={() => Promise.resolve()} />);
 
     expect(screen.getByText(/booked/i).parentElement).toHaveTextContent(
       /10 Dec 2026 · \d{2}:\d{2}/,

@@ -75,6 +75,7 @@ describe("StubDrawerPage", () => {
       event: {
         name: "Older Show",
         venue: "Hall A",
+        category: "theatre",
         starts_at: new Date(Date.now() + 4 * 86400_000).toISOString(),
       },
     });
@@ -84,6 +85,7 @@ describe("StubDrawerPage", () => {
       event: {
         name: "Newer Show",
         venue: "Hall B",
+        category: "concert",
         starts_at: new Date(Date.now() + 2 * 86400_000).toISOString(),
       },
     });
@@ -94,6 +96,7 @@ describe("StubDrawerPage", () => {
       event: {
         name: "Voided Show",
         venue: "Hall C",
+        category: "sports",
         starts_at: new Date(Date.now() + 5 * 86400_000).toISOString(),
       },
     });
