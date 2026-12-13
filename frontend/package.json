@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
     "e2e": "playwright test",
+    "screenshots": "playwright test -c playwright.screenshots.config.ts",
     "contract:export": "python ../backend/scripts/export_openapi.py",
     "contract:generate": "openapi-typescript openapi.json -o src/lib/api/schema.d.ts",
     "contract:check": "npm run contract:export && npm run contract:generate && git diff --exit-code -- openapi.json src/lib/api/schema.d.ts",
