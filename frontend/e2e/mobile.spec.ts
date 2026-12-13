@@ -33,7 +33,7 @@ test("the bottom tab bar, filter sheet and booking slip all work at 375px", asyn
   const slip = bookingDialog(page);
   await expect(slip).toBeVisible();
   await slip.getByLabel("Tickets", { exact: true }).fill("1");
-  await expect(slip.getByText("₹24.00", { exact: true })).toBeVisible();
+  await expect(slip.getByText("₹24", { exact: true })).toBeVisible();
   await slip.getByRole("button", { name: "Confirm booking" }).click();
   await expect(slip.getByText(/Printed Stub — #\d+/)).toBeVisible();
   await slip.getByRole("button", { name: "Done" }).click();

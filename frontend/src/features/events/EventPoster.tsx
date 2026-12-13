@@ -37,6 +37,15 @@ export function EventPoster({
   // Server flags win under clock skew; the local clock keeps the state live.
   const started = event.has_started || hasStarted(event.starts_at, now);
   const soldOut = event.is_sold_out || event.seats_available <= 0;
+  const totalSeats = Math.max(0, event.total_seats);
+  const seatsLeft = Math.max(0, Math.min(event.seats_available, totalSeats));
+  const isLowStock =
+    seatsLeft > 0 && (seatsLeft <= 10 || seatsLeft / Math.max(1, totalSeats) <= 0.1);
+  const seatSummary = soldOut
+    ? "No seats left"
+    : isLowStock
+      ? `Last ${seatsLeft} seat${seatsLeft === 1 ? "" : "s"}`
+      : `${seatsLeft} left`;
   const reasonId = useId();
 
   const disabledReason = started ? "Doors closed" : soldOut ? "Sold out" : null;
@@ -115,7 +124,12 @@ export function EventPoster({
           <span className="font-mono text-lg font-semibold">{formatPrice(event.ticket_price)}</span>
           <Countdown to={event.starts_at} now={now} prefix="Doors" />
         </div>
-        <SeatStrip total={event.total_seats} available={event.seats_available} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <SeatStrip total={event.total_seats} available={event.seats_available} />
+          <span className="font-mono text-xs font-semibold uppercase tracking-wider">
+            {seatSummary}
+          </span>
+        </div>
         {onBook ? (
           <div className="space-y-1 pt-1">
             <Button

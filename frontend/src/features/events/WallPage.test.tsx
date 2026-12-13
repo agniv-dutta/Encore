@@ -137,7 +137,7 @@ describe("WallPage", () => {
     expect(articles[0]).toHaveTextContent(/tonight's bill|next up/i);
     expect(articles[0]).toHaveTextContent("The Foundry");
     expect(articles[0]).toHaveTextContent("Concert");
-    expect(articles[0]).toHaveTextContent("₹1,499.00");
+    expect(articles[0]).toHaveTextContent("₹1,499");
     expect(articles[0]).toHaveTextContent(/doors in 3d 4h/i);
     expect(screen.getByRole("img", { name: "12 of 20 seats left" })).toBeInTheDocument();
 

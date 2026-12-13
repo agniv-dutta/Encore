@@ -36,23 +36,28 @@ export function formatMinorUnits(minorUnits: number): string {
   const config = CURRENCY_CONFIG[symbol];
   const sign = minorUnits < 0 ? "-" : "";
   const absMinor = Math.abs(Math.trunc(minorUnits));
+  if (absMinor === 0) {
+    return "Free";
+  }
   const whole = Math.floor(absMinor / 100);
   const cents = absMinor % 100;
+  const hasPaise = cents !== 0;
+  const fractionDigits = hasPaise ? 2 : 0;
   const numeric = Number(`${whole}.${String(cents).padStart(2, "0")}`);
 
   if (config) {
     const formatted = new Intl.NumberFormat(config.locale, {
       style: "currency",
       currency: config.currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
     }).format(numeric);
     return `${sign}${formatted}`;
   }
 
   const formattedNumber = new Intl.NumberFormat("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(numeric);
   return `${sign}${symbol}${formattedNumber}`;
 }

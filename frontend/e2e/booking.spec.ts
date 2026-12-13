@@ -17,11 +17,11 @@ test("booking two tickets prints a stub and lowers the seat strip", async ({ pag
   const dialog = bookingDialog(page);
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("Tickets", { exact: true }).fill("2");
-  await expect(dialog.getByText("₹48.00", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("₹48", { exact: true })).toBeVisible();
 
   await dialog.getByRole("button", { name: "Confirm booking" }).click();
   await expect(dialog.getByText(/Printed Stub — #\d+/)).toBeVisible();
-  await expect(dialog.getByText("₹48.00", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("₹48", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Done" }).click();
 
   await expect(brass.getByRole("img", { name: "496 of 500 seats left" })).toBeVisible();
@@ -35,6 +35,6 @@ test("booking two tickets prints a stub and lowers the seat strip", async ({ pag
   const stubs = page.getByRole("article").filter({ hasText: "Brass at the Foundry" });
   await expect(stubs).toHaveCount(2);
   await expect(stubs.first().getByText("2 tickets")).toBeVisible();
-  await expect(stubs.first().getByText("₹48.00")).toBeVisible();
+  await expect(stubs.first().getByText("₹48")).toBeVisible();
   await expectAccessible(page);
 });

@@ -117,7 +117,7 @@ describe("EventPoster Billposter treatment", () => {
     renderPoster(makeEvent());
 
     const poster = screen.getByRole("article");
-    expect(poster).toHaveTextContent("₹1,200.00");
+    expect(poster).toHaveTextContent("₹1,200");
     expect(poster).toContainElement(screen.getByRole("img", { name: / seats left/ }));
     expect(screen.getByRole("button", { name: "Book" })).toBeVisible();
   });
