@@ -86,7 +86,7 @@ def test_list_and_search_responses_expose_availability_flags(client):
     search = client.get(
         "/api/events/search", params={"q": "Flag"}, headers=user_headers
     ).json()
-    assert search[0]["is_sold_out"] is True
+    assert search["items"][0]["is_sold_out"] is True
 
 
 def test_openapi_event_schema_documents_the_flags(client):
