@@ -76,6 +76,29 @@ function PasteboardControls({
   const [venueDraft, setVenueDraft] = useState(filters.venue);
   const radioRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
+  // The sheet closes with an explicit Apply. Flush any still-debouncing draft
+  // on unmount so the last keystrokes are not dropped.
+  const latestDrafts = useRef({ q: filters.q, venue: filters.venue, searchDraft, venueDraft });
+  latestDrafts.current = { q: filters.q, venue: filters.venue, searchDraft, venueDraft };
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  useEffect(() => {
+    if (!inSheet) {
+      return;
+    }
+    return () => {
+      const nextQ = latestDrafts.current.searchDraft.trim();
+      const nextVenue = latestDrafts.current.venueDraft.trim();
+      if (nextQ !== latestDrafts.current.q) {
+        onChangeRef.current({ q: nextQ });
+      }
+      if (nextVenue !== latestDrafts.current.venue) {
+        onChangeRef.current({ venue: nextVenue });
+      }
+    };
+  }, [inSheet]);
+
   useEffect(() => {
     setSearchDraft(filters.q);
   }, [filters.q]);
