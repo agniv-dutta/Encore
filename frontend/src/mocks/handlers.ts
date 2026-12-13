@@ -64,6 +64,7 @@ export const defaultMockBookings: BookingMeRead[] = [
     event: {
       name: "Midnight Brass Quartet",
       venue: "The Foundry",
+      category: defaultMockEvents[0]!.category,
       starts_at: defaultMockEvents[0]!.starts_at,
     },
     can_cancel: true,

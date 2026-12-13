@@ -60,6 +60,7 @@ class BookingService:
                 event=EventSummary(
                     name=booking.event.name,
                     venue=booking.event.venue,
+                    category=booking.event.category,
                     starts_at=booking.event.starts_at,
                 ),
                 can_cancel=(

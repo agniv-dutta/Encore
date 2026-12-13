@@ -13,6 +13,7 @@ const bookingMeSchema = z.object({
   event: z.object({
     name: z.string(),
     venue: z.string(),
+    category: z.enum(["concert", "conference", "sports", "theatre"]),
     starts_at: z.string().datetime({ offset: true }),
   }),
   can_cancel: z.boolean(),

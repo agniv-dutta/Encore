@@ -56,6 +56,7 @@ export function TearToCancel({
         <button
           type="button"
           disabled={isPending}
+          data-hold-progress={progress}
           onPointerDown={startHold}
           onPointerUp={stopHold}
           onPointerLeave={stopHold}

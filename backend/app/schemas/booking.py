@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models import BookingStatus
+from app.models import BookingStatus, Category
 
 
 class BookingCreate(BaseModel):
@@ -29,6 +29,7 @@ class EventSummary(BaseModel):
 
     name: str
     venue: str
+    category: Category
     starts_at: datetime
 
 

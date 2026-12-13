@@ -152,7 +152,7 @@ export function StubDrawerPage() {
       ) : visible.length === 0 ? (
         <p className="font-mono text-sm opacity-80">No stubs in this section.</p>
       ) : (
-        <div role="tabpanel" className="grid gap-6 md:grid-cols-2">
+        <div role="tabpanel" className="grid gap-6 lg:grid-cols-2">
           {visible.map((booking) => (
             <BookingTicket
               key={booking.id}

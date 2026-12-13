@@ -359,6 +359,7 @@ export interface components {
             name: string;
             /** Venue */
             venue: string;
+            category: components["schemas"]["Category"];
             /**
              * Starts At
              * Format: date-time

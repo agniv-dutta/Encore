@@ -7,16 +7,10 @@ import { Countdown } from "@/components/Countdown";
 import { SeatStrip } from "@/components/SeatStrip";
 import { Stamp } from "@/components/Stamp";
 import type { EventRead } from "@/lib/api";
+import { CATEGORY_BAND } from "@/lib/categoryBand";
 import { hasStarted } from "@/lib/clock";
 import { formatPrice } from "@/lib/format";
 import { deterministicTilt } from "@/lib/tilt";
-
-const BAND_ACCENT: Record<EventRead["category"], string> = {
-  concert: "bg-vermilion text-ink",
-  conference: "bg-pine text-paper",
-  sports: "bg-mustard text-ink",
-  theatre: "bg-pink text-ink",
-};
 
 export interface EventPosterProps {
   event: EventRead;
@@ -83,7 +77,7 @@ export function EventPoster({
 
       <div className="flex-1 pb-5">
         <div
-          className={`halftone-band -mx-5 -mt-5 mb-4 flex items-center justify-between border-b-2 border-ink px-5 py-2 ${BAND_ACCENT[event.category]}`}
+          className={`halftone-band -mx-5 -mt-5 mb-4 flex items-center justify-between border-b-2 border-ink px-5 py-2 ${CATEGORY_BAND[event.category]}`}
         >
           <span className="font-mono text-xs font-semibold uppercase tracking-widest">
             {featured ? (isToday ? "Tonight's bill" : "Next up") : event.code}

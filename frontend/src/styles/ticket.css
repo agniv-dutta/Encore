@@ -1,7 +1,19 @@
 .ticket-stub {
   position: relative;
-  border-top: 1px dashed var(--ink);
   background: var(--paper-deep);
+}
+
+.ticket-void-half {
+  filter: grayscale(1);
+  opacity: 0.88;
+}
+
+.ticket-torn .ticket-half-upper {
+  transform: rotate(-1.2deg) translateY(-1px);
+}
+
+.ticket-torn .ticket-half-stub {
+  transform: rotate(1.2deg) translateY(1px);
 }
 
 .ticket-stub-torn {
@@ -38,9 +50,16 @@
     6% 100%,
     0% 95%
   );
-  transform: rotate(-0.35deg);
 }
 
 .ticket-torn [data-ticket-perforation] {
   opacity: 0.78;
+  margin: 3px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-torn .ticket-half-upper,
+  .ticket-torn .ticket-half-stub {
+    transform: none !important;
+  }
 }
