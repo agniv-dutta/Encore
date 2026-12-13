@@ -78,19 +78,37 @@ Run backend checks from `backend`: `ruff check .` and `pytest --cov`. Run fronte
 
 ## Test report
 
-Results below are intentionally left for real runs; no coverage or browser results are claimed here.
+Measured results are recorded in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
-- Backend (`ruff check .`, `pytest --cov`): TODO — record pass/fail and coverage from the run.
-- Frontend (`lint`, `typecheck`, `test:cov`, `contract:check`): TODO — record pass/fail and coverage from the run.
-- Playwright (`npm run e2e`): TODO — record passed/failed journeys from the run.
+- Backend: 114 passed; 95.78% statement/branch coverage.
+- Frontend unit tests: 100 passed; 73.54% statements, 86.14% branches.
+- Playwright: 12 browser journeys passed.
+- Backend JUnit and HTML coverage are under [docs/test-report](docs/test-report/).
 
 ## Screenshots
 
-TODO: add genuine screenshots for the Wall, filters, booking slip, Stub Drawer, Stage Door, and mobile layout under `docs/screenshots/`.
+Genuine screenshots are stored in [docs/screenshots](docs/screenshots/), including login,
+register, locked landing, the Wall, filters, booking slip, printed ticket, Stub Drawer,
+void tickets, Stage Door, 404, and 375px mobile views.
 
 ## My AI Usage
 
-AI assistance was used to inspect the frontend and backend contracts, draft regression tests, and implement the fixes in `docs/IDE_FIX_PROMPTS.md`. For FIX-1, the initial evidence suggested an `enabled` query condition or a missing backend route. Code inspection showed that `useMyBookings` has no `enabled` guard and `/api/bookings/me` exists and is mounted, so those guesses were not treated as causes; the tests instead cover request authorization, loading, retry, and payload validation.
+The repository used IDE/AI assistance for planning, test drafting, implementation review,
+and code fixes. The final AI-usage description should name every tool and chat export
+actually used; raw IDE and chat sessions belong in `prompts/`.
+
+A transparent hypothetical prompt reconstruction is available at
+`prompts/HYPOTHETICAL_PROMPTS.txt`. It is synthetic and must not be presented as a raw
+chat export.
+
+Known examples in this repository:
+
+- Claude/chat and IDE prompts are preserved as project planning aids in `docs/`.
+- FIX-1 in the Stub Drawer prompt sequence initially suggested an `enabled` query guard or a missing backend route. Source inspection showed that `useMyBookings` has no such guard and `/api/bookings/me` is mounted, so those hypotheses were rejected and the regression tests focus on authorization, loading, retry, payload, and rendering behavior.
+- Backend and frontend RED/GREEN work separates tests from fixes for several visible polish phases.
+
+Reflection, exact tool names, session exports, and any rejected AI suggestions must be
+filled from the original chat exports before submission.
 
 ## Design decisions and trade-offs
 
