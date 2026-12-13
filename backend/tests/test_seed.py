@@ -1,5 +1,7 @@
 """Tests for repeatable demo-data seeding."""
 
+from datetime import timedelta
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -29,12 +31,20 @@ def test_seed_creates_demo_users_and_fourteen_sample_events(db_session: Session)
     assert min(event.ticket_price for event in events) == 0
     assert max(event.ticket_price for event in events) >= 500
 
+    assert all(event.code.startswith("MUM-") for event in events)
+    assert all(40 <= event.total_seats <= 2000 for event in events)
+    assert len({event.starts_at.hour for event in events}) >= 5
+    assert {event.starts_at.hour for event in events} >= {10, 18, 19, 20, 21}
+    assert max(event.starts_at for event in events) - min(
+        event.starts_at for event in events
+    ) >= timedelta(days=80)
+
     by_code = {event.code: event for event in events}
-    assert by_code["DEMO-SOLD-OUT"].seats_available == 0
-    assert by_code["DEMO-LAST-CALL"].seats_available == 2
-    assert by_code["DEMO-DOORS-CLOSED"].starts_at < utcnow()
-    assert len(by_code["DEMO-LONG-NAME"].name) > 100
-    assert len(by_code["DEMO-LONG-NAME"].venue) > 100
+    assert by_code["MUM-THR-003"].seats_available == 0
+    assert by_code["MUM-CON-004"].seats_available == 2
+    assert by_code["MUM-THR-004"].starts_at < utcnow()
+    assert len(by_code["MUM-CNF-003"].name) > 100
+    assert len(by_code["MUM-CNF-003"].venue) > 100
 
 
 def test_seed_is_idempotent(db_session):
