@@ -56,7 +56,34 @@ describe("EventPoster Billposter treatment", () => {
 
     expect(poster).toHaveAttribute("data-event-state", "sold-out");
     expect(screen.getByText("SOLD OUT")).toBeVisible();
-    expect(screen.getByRole("button", { name: /book/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sold out" })).toBeDisabled();
+  });
+
+  it("puts the sold-out stamp across the poster without announcing it twice", () => {
+    renderPoster(makeEvent({ is_sold_out: true, seats_available: 0 }));
+
+    const stamp = screen.getByText("SOLD OUT");
+    const placement = stamp.parentElement;
+    expect(placement).toHaveAttribute("data-stamp-placement", "center");
+    expect(placement).toHaveAttribute("aria-hidden", "true");
+    expect(stamp).toHaveClass("text-2xl");
+  });
+
+  it("names the reason on disabled book controls", () => {
+    const { unmount } = renderPoster(makeEvent({ is_sold_out: true, seats_available: 0 }));
+    const soldOut = screen.getByRole("button", { name: "Sold out" });
+    expect(soldOut).toBeDisabled();
+    expect(soldOut).toHaveAccessibleDescription("Sold out");
+    unmount();
+
+    renderPoster(makeEvent({ has_started: true, starts_at: "2026-12-11T19:30:00Z" }));
+    const doorsClosed = screen.getByRole("button", { name: "Doors closed" });
+    expect(doorsClosed).toBeDisabled();
+    expect(doorsClosed).toHaveAccessibleDescription("Doors closed");
+    unmount();
+
+    renderPoster(makeEvent());
+    expect(screen.getByRole("button", { name: "Book" })).toBeEnabled();
   });
 
   it("clamps long titles and venues while keeping the full text available", () => {
